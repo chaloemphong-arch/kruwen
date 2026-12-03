@@ -5,6 +5,8 @@
 //               (ไม่มี next = ป้ายเทา "กำลังบันทึก…" แบบเดิม),
 //       stale: true = รีเฟรชล่าสุดไม่สำเร็จเพราะเน็ต }
 
+import { withTitle } from '../js/names.js';
+
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 export function esc(s) { return String(s === undefined || s === null ? '' : s).replace(/[&<>"']/g, (c) => ESC[c]); }
 
@@ -56,9 +58,9 @@ export function renderRow(row, ui = {}) {
   const sv = savingOf(row, ui);
   const marked = !!(sv && sv.next); // ป้ายที่จะได้ขึ้นแล้ว: บอกในบรรทัดรองว่ายังบันทึกอยู่
   return '<div class="nrow" role="button" tabindex="0" data-act="row" data-key="' + esc(row.key) + '"' +
-    ' aria-label="' + esc(row.name + ' ' + p.text + (p.late ? ' สาย' : '') + (marked ? ' ' + SAVING : '') + ' แตะเพื่อเลือกสถานะ') + '">' +
+    ' aria-label="' + esc(withTitle(row.name) + ' ' + p.text + (p.late ? ' สาย' : '') + (marked ? ' ' + SAVING : '') + ' แตะเพื่อเลือกสถานะ') + '">' +
     pno(row) +
-    '<span class="nm"><b>' + esc(row.name) + '</b><small>' +
+    '<span class="nm"><b>' + esc(withTitle(row.name)) + '</b><small>' +
     [marked ? '<span class="muted saving">' + SAVING + '</span>' : '', subLine(row.sub)].filter(Boolean).join(' · ') + '</small></span>' +
     '<span class="st ' + p.cls + (p.late ? ' two' : '') + '">' + esc(p.text) + (p.late ? '<small class="late">(สาย)</small>' : '') + '</span></div>';
 }
@@ -123,7 +125,7 @@ export function renderSheet(row, sheetUi = {}) {
   let photo = '';
   // แถว notfound ที่มีรูปหลักฐาน: แสดงรูปหลักฐานแทนรูปตอนสแกน (app.js ส่ง full เป็นรูปที่ตรงกับแถวนี้)
   if (row.photo || row.evidence) {
-    photo = full ? '<img class="bigphoto" src="' + full + '" alt="รูปที่จุดเวรของ ' + esc(row.name) + '">'
+    photo = full ? '<img class="bigphoto" src="' + full + '" alt="รูปที่จุดเวรของ ' + esc(withTitle(row.name)) + '">'
       : '<div class="phbox">' + (sheetUi.failed ? 'เปิดรูปไม่ได้' : 'กำลังโหลดรูป…') + '</div>';
   }
   const reports = (row.reports || []).map((r) =>
@@ -133,9 +135,9 @@ export function renderSheet(row, sheetUi = {}) {
   const links = opts.filter((o) => o.slot === 'link' && !o.disabled).map((o) =>
     '<button class="clear" data-act="opt" data-a="' + esc(o.action) + '">' + esc(o.label) + '</button>').join('');
   return '<div class="shade" data-act="close"></div>' +
-    '<div class="sheet" role="dialog" aria-modal="true" aria-label="' + esc(row.name) + '">' +
+    '<div class="sheet" role="dialog" aria-modal="true" aria-label="' + esc(withTitle(row.name)) + '">' +
     '<div class="grab"></div>' +
-    '<div class="shhd">' + pno(row) + '<div class="minw"><p class="shname">' + esc(row.name) + '</p></div></div>' +
+    '<div class="shhd">' + pno(row) + '<div class="minw"><p class="shname">' + esc(withTitle(row.name)) + '</p></div></div>' +
     (row.detail || []).map((d) => '<p class="small' + (TONES.includes(d.tone) ? ' ' + d.tone : '') + '">' + esc(d.text) + '</p>').join('') +
     (row.note ? '<p class="small">' + esc(row.note) + '</p>' : '') +
     (row.deviceFlag ? '<p class="bar warn rounded">เครื่องเดียวกันลงหลายชื่อวันนี้</p>' : '') +
