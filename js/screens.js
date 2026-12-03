@@ -1,5 +1,5 @@
 // หน้าจอของหน้าครูเวร: ทุกฟังก์ชันเป็นฟังก์ชันล้วน (state → HTML string) ไม่แตะ DOM
-import { withTitle, firstWithTitle } from './names.js';
+import { withTitle, firstWithTitle, headWord } from './names.js';
 // หน้าตาและข้อความตามเดโม เดโมระบบครูเวร.html (V.*) ข้อมูลมาจากผล call() ของหลังบ้าน
 
 // ฟังก์ชันที่ export แต่ไม่ใช่หน้าจอ
@@ -239,13 +239,13 @@ export function proxied(st) {
 export function covered(st) {
   const r = st.r;
   return notice({ ring: 'info', icon: ICON.swap, title: `${who(r.byName)}ลงเวรแทนคุณแล้ว`,
-    lines: `<p class="lead num">${esc(r.time)}</p><p class="lead">วันนี้คุณไม่ต้องลงเวรที่จุดนี้</p><p class="small muted">ถ้าไม่ได้ตกลงกันไว้ แจ้งหัวหน้าเวร</p>`,
+    lines: `<p class="lead num">${esc(r.time)}</p><p class="lead">วันนี้คุณไม่ต้องลงเวรที่จุดนี้</p><p class="small muted">ถ้าไม่ได้ตกลงกันไว้ แจ้ง${esc(headWord())}</p>`,
     foot: myLink });
 }
 
 // st: {r (on_leave)}
 export function onLeave() {
-  return notice({ ring: 'leave', icon: ICON.clock, title: 'วันนี้คุณถูกบันทึกลา', lines: '<p class="lead">กรุณาติดต่อหัวหน้าเวร</p>', foot: myLink });
+  return notice({ ring: 'leave', icon: ICON.clock, title: 'วันนี้คุณถูกบันทึกลา', lines: `<p class="lead">กรุณาติดต่อ${esc(headWord())}</p>`, foot: myLink });
 }
 
 const myDutyElse = (d) => d ? `<p class="small muted">เวรของคุณวันนี้: ${esc(placeShort(d))} · ${rng(d)}</p>` : '';
@@ -270,7 +270,7 @@ export function wrongPoint(st) {
     foot: myLink });
 }
 
-const MY_STATUS = { self: 'ลงเวลาปฏิบัติหน้าที่แล้ว', proxy: 'เพื่อนลงชื่อให้', head: 'หัวหน้าเวรเช็คให้', leave: 'ลา', absent: 'ขาด', missing: 'ไม่ได้ลงเวร' };
+const MY_STATUS = { self: 'ลงเวลาปฏิบัติหน้าที่แล้ว', proxy: 'เพื่อนลงชื่อให้', head: '', leave: 'ลา', absent: 'ขาด', missing: 'ไม่ได้ลงเวร' };
 
 // st: {r (outside), nowMin (เวลาเซิร์ฟเวอร์เป็นนาที)}
 export function outside(st) {
@@ -288,8 +288,8 @@ export function outside(st) {
     lines = `${place}<p class="lead">เริ่ม ${hmd(d.start)} น.${left > 0 ? ` · <b>อีก ${left} นาที</b>` : ''}</p>${NOT_RECORDED}`;
   } else if (r.reason === 'after' && mine) {
     const status = r.myTime ? ['ok', `✓ ลงเวลาปฏิบัติหน้าที่แล้ว ${esc(r.myTime)}`]
-      : MY_STATUS[r.myStatus] ? [r.myStatus === 'head' || r.myStatus === 'proxy' ? 'ok' : r.myStatus === 'leave' ? 'leavec' : 'miss',
-        r.myStatus === 'head' && r.myCheckLabel ? esc(r.myCheckLabel) + 'ให้' : MY_STATUS[r.myStatus]] : null;
+      : r.myStatus in MY_STATUS ? [r.myStatus === 'head' || r.myStatus === 'proxy' ? 'ok' : r.myStatus === 'leave' ? 'leavec' : 'miss',
+        r.myStatus === 'head' ? esc(r.myCheckLabel || headWord() + 'เช็ค') + 'ให้' : MY_STATUS[r.myStatus]] : null;
     title = 'เวรของคุณวันนี้จบแล้ว';
     lines = `${place}<p class="lead">จบ ${hmd(d.end)} น.</p>${status ? `<p class="lead strong ${status[0]}">${status[1]}</p>` : ''}`;
   } else {
@@ -302,7 +302,7 @@ export function outside(st) {
 // st: {attempt}
 export function fail(st) {
   return notice({ ring: 'err', icon: ICON.wifi, title: st.load ? 'ยังโหลดไม่สำเร็จ' : 'ยังบันทึกไม่สำเร็จ',
-    lines: `<p class="lead">ลองไปแล้ว ${Number(st.attempt) || 0} ครั้ง</p>${st.load ? '' : '<p class="small muted">ถ้ายังไม่ได้ ให้แจ้งหัวหน้าเวร ไม่นับเป็นขาด</p>'}`,
+    lines: `<p class="lead">ลองไปแล้ว ${Number(st.attempt) || 0} ครั้ง</p>${st.load ? '' : `<p class="small muted">ถ้ายังไม่ได้ ให้แจ้ง${esc(headWord())} ไม่นับเป็นขาด</p>`}`,
     foot: dock('<button class="btn pri" data-act="retryNow">ลองอีกครั้งตอนนี้</button>') });
 }
 
@@ -432,7 +432,7 @@ export function my(st) {
     return `<div class="nrow${st.today && d.date === st.today ? ' today' : ''}"><span class="dd">${date}</span><span class="nm"><b>${esc(d.place || d.label || d.duty_code)}</b>${sub ? `<small>${sub}</small>` : ''}</span><span class="dst ${cls}">${esc(text)}</span></div>`;
   };
   const rows = r.days.length ? r.days.map(dayRow).join('') : '<p class="none">เดือนนี้ไม่มีวันเวร</p>';
-  const headLink = r.canHead ? '<button class="link" data-act="toHead">เปิดใบเช็คหัวหน้าเวร</button>' : '';
+  const headLink = r.canHead ? `<button class="link" data-act="toHead">เปิดใบเช็ค${esc(headWord())}</button>` : '';
   const nameChange = r.canSelfChange ? '<button class="sublink" data-act="pickChange">เลือกชื่อผิด? เปลี่ยนชื่อ</button>' : '';
   return `<div class="myd">${header}<div class="mybody">${top}<div class="grp list"><div class="sub">รายการเวร</div>${rows}</div>${headLink}${nameChange}</div></div>`;
 }

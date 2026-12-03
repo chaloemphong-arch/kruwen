@@ -6,7 +6,7 @@ import { initIdentity, mockScenario, viewParam } from './liff.js';
 import * as camera from './camera.js';
 import { getGps } from './gps.js';
 import * as V from './screens.js';
-import { setAddKru } from './names.js';
+import { setAddKru, setHeadWord, headWord } from './names.js';
 import { mockTransport, mockStreamSource } from './mock.js';
 
 // ผลจากหลังบ้าน → ชื่อหน้าจอ
@@ -112,6 +112,8 @@ function ensureConfig() {
         A.config = cfg;
         setAddKru(cfg.name_add_kru);
         store('duty.addKru', cfg.name_add_kru === false ? '0' : '1');
+        setHeadWord(cfg.head_word);
+        store('duty.headWord', headWord());
         A.school = cfg.school_name || '';
         if (!A.clock && cfg.serverTime) setClock(cfg.serverTime.slice(11, 16));
       } else {
@@ -231,7 +233,7 @@ async function openCam(purpose, tip) {
   const s = await startCamera();
   if (s || A.screen !== 'cam') return;
   if (purpose === 'proxy') {
-    return show('error', { message: 'เปิดกล้องไม่ได้ ลงชื่อให้เพื่อนต้องมีรูปทุกครั้ง ให้คนที่ลืมโทรศัพท์แจ้งหัวหน้าเวรเช็คให้', back: true });
+    return show('error', { message: 'เปิดกล้องไม่ได้ ลงชื่อให้เพื่อนต้องมีรูปทุกครั้ง ให้คนที่ลืมโทรศัพท์แจ้ง' + headWord() + 'เช็คให้', back: true });
   }
   A.rep.error = 'เปิดกล้องไม่ได้ ส่งรายงานโดยไม่มีรูปได้';
   show('report', A.rep);
@@ -639,6 +641,7 @@ export async function start() {
     if (fn) fn(el.dataset);
   });
   if (store('duty.addKru') === '0') setAddKru(false); // ค่าล่าสุดที่จำไว้ ใช้ก่อน config มาถึง
+  setHeadWord(store('duty.headWord'));
   A.mock = mockScenario(location.search);
   if (A.mock !== null) {
     A.mock = A.mock || 'checked_in';

@@ -4,6 +4,11 @@ let addKru = true;
 // ค่า name_add_kru จากหลังบ้าน (config / headHome) · false = แสดงชื่อตามที่พิมพ์ ไม่เติม "ครู"
 export const setAddKru = (on) => { addKru = on !== false; };
 
+// คำเรียกคนเช็ค (Settings.head_word จาก config / headHome) · ว่าง = หัวหน้าเวร · สภาใช้ ครูสภา
+let headWordNow = 'หัวหน้าเวร';
+export const setHeadWord = (w) => { headWordNow = String(w == null ? '' : w).trim() || 'หัวหน้าเวร'; };
+export const headWord = () => headWordNow;
+
 export const NAME_TITLES = ['ครู', 'นางสาว', 'นาง', 'นาย', 'เด็กชาย', 'เด็กหญิง', 'ด.ช.', 'ด.ญ.', 'ดร.'];
 
 export const hasTitle = (name) => { const n = String(name == null ? '' : name).trim(); return NAME_TITLES.some((t) => n.startsWith(t)); };

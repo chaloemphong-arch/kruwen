@@ -3,7 +3,7 @@
 import { call, setIdentity, setTransport } from '../js/api.js';
 import { mockScenario } from '../js/liff.js';
 import { storageKey } from '../config.js';
-import { withTitle, setAddKru } from '../js/names.js';
+import { withTitle, setAddKru, setHeadWord, headWord } from '../js/names.js';
 import { renderPage, renderRow, renderSheet, renderToast, renderMessage, renderCalendar, mergeNeedsKeys, defaultTab, clampTab, renderHeadCam, renderHeadPreview, needsEvidence } from './view.js';
 import { openLiveCamera, capture, stop as stopCamera } from '../js/camera.js';
 import { headMockTransport } from './mock.js';
@@ -284,7 +284,7 @@ async function choose(action, leaveType = '') {
 
 async function commit(row, opt, action, leaveType, photo) {
   closeSheet();
-  showToast(withTitle(row.name) + ': ' + (action === 'head' && opt.next && opt.next.text ? String(opt.next.text).replace(/^✓\s*/, '') : action === 'head' ? 'หัวหน้าเวรเช็ค' : opt.label), null, true);
+  showToast(withTitle(row.name) + ': ' + (action === 'head' && opt.next && opt.next.text ? String(opt.next.text).replace(/^✓\s*/, '') : action === 'head' ? headWord() + 'เช็ค' : opt.label), null, true);
   const res = await save(row.key, opt.next, 'headSet', {
     date: H.view.date, dutyCode: row.dutyCode, teacherId: row.teacherId, setAction: action, leaveType, expectSig: row.sig, ...(photo ? { photo } : {})
   });
@@ -518,7 +518,7 @@ export async function startHead(identity) {
   } else if (identity && identity.idToken) {
     setIdentity({ idToken: identity.idToken });
   } else {
-    return showMessage('ต้องเปิดจากแอป LINE', 'หน้าหัวหน้าเวรต้องเปิดจากแอป LINE ให้ปิดหน้านี้แล้วเปิดลิงก์จาก LINE อีกครั้ง', false);
+    return showMessage('ต้องเปิดจากแอป LINE', 'ใบเช็คต้องเปิดจากแอป LINE ให้ปิดหน้านี้แล้วเปิดลิงก์จาก LINE อีกครั้ง', false);
   }
   showLoading('กำลังเปิดใบเช็ค');
   const onRetry = (n) => showLoading('ยังโหลดไม่สำเร็จ กำลังลองใหม่ (ครั้งที่ ' + n + ')');
@@ -529,6 +529,7 @@ export async function startHead(identity) {
   H.dates = home.dates || [];
   H.today = home.today || '';
   setAddKru(home.nameAddKru);
+  setHeadWord(home.headWord);
   let view = await call('headView', {}, { onRetry, retries: 5 });
   if (!view.ok) return showError(view);
   // วันนี้ไม่มีเวร (เช่น เสาร์อาทิตย์ หรือก่อนวันเริ่มใช้จริง) → แอดมินเห็นวันเวรถัดไปทันที
