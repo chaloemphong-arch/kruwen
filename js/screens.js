@@ -288,7 +288,8 @@ export function outside(st) {
     lines = `${place}<p class="lead">เริ่ม ${hmd(d.start)} น.${left > 0 ? ` · <b>อีก ${left} นาที</b>` : ''}</p>${NOT_RECORDED}`;
   } else if (r.reason === 'after' && mine) {
     const status = r.myTime ? ['ok', `✓ ลงเวลาปฏิบัติหน้าที่แล้ว ${esc(r.myTime)}`]
-      : MY_STATUS[r.myStatus] ? [r.myStatus === 'head' || r.myStatus === 'proxy' ? 'ok' : r.myStatus === 'leave' ? 'leavec' : 'miss', MY_STATUS[r.myStatus]] : null;
+      : MY_STATUS[r.myStatus] ? [r.myStatus === 'head' || r.myStatus === 'proxy' ? 'ok' : r.myStatus === 'leave' ? 'leavec' : 'miss',
+        r.myStatus === 'head' && r.myCheckLabel ? esc(r.myCheckLabel) + 'ให้' : MY_STATUS[r.myStatus]] : null;
     title = 'เวรของคุณวันนี้จบแล้ว';
     lines = `${place}<p class="lead">จบ ${hmd(d.end)} น.</p>${status ? `<p class="lead strong ${status[0]}">${status[1]}</p>` : ''}`;
   } else {

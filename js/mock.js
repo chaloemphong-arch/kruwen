@@ -58,15 +58,15 @@ function scanResult(scenario) {
       return withKind('wrong_point', { myDuty: summary(DUTY_PM),
         message: 'คุณไม่มีชื่อในเวรนี้ เวรของคุณวันนี้คือ 1(2) ประตู 1 เวลา 15:30–16:30 ให้ไปสแกนที่ป้ายนั้น' });
     case 'outside_before':
-      return withKind('outside', { reason: 'before', nowHHMM: '06:20', myDuty: summary(DUTY), myStatus: 'upcoming', myTime: '',
+      return withKind('outside', { reason: 'before', nowHHMM: '06:20', myDuty: summary(DUTY), myStatus: 'upcoming', myTime: '', myCheckLabel: '',
         startHHMM: '07:00', endHHMM: '08:30', dutiesAtPoint: [summary(DUTY), summary(DUTY_PM)],
         message: 'ยังไม่ถึงเวลาเวร สแกนได้ตั้งแต่ 06:45 ให้กลับมาสแกนอีกครั้ง' });
     case 'outside_after':
-      return withKind('outside', { reason: 'after', nowHHMM: '08:45', myDuty: summary(DUTY), myStatus: 'self', myTime: '07:05',
+      return withKind('outside', { reason: 'after', nowHHMM: '08:45', myDuty: summary(DUTY), myStatus: 'self', myTime: '07:05', myCheckLabel: '',
         startHHMM: '07:00', endHHMM: '08:30', dutiesAtPoint: [summary(DUTY), summary(DUTY_PM)],
         message: 'หมดเวลาเวรแล้ว (เวรจบ 08:30) ถ้ามีปัญหาให้แจ้งหัวหน้าเวรวันนี้' });
     case 'outside_holiday':
-      return withKind('outside', { reason: 'holiday', nowHHMM: '07:05', myDuty: null, myStatus: null, myTime: '',
+      return withKind('outside', { reason: 'holiday', nowHHMM: '07:05', myDuty: null, myStatus: null, myTime: '', myCheckLabel: '',
         startHHMM: '', endHHMM: '', dutiesAtPoint: [], message: 'วันนี้ไม่มีเวร (วันหยุด) ไม่ต้องลงเวร' });
     default: return withKind('checked_in', checkinData());
   }

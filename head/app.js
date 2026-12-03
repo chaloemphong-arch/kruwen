@@ -284,7 +284,7 @@ async function choose(action, leaveType = '') {
 
 async function commit(row, opt, action, leaveType, photo) {
   closeSheet();
-  showToast(withTitle(row.name) + ': ' + (action === 'head' ? 'หัวหน้าเวรเช็ค' : opt.label), null, true);
+  showToast(withTitle(row.name) + ': ' + (action === 'head' && opt.next && opt.next.text ? String(opt.next.text).replace(/^✓\s*/, '') : action === 'head' ? 'หัวหน้าเวรเช็ค' : opt.label), null, true);
   const res = await save(row.key, opt.next, 'headSet', {
     date: H.view.date, dutyCode: row.dutyCode, teacherId: row.teacherId, setAction: action, leaveType, expectSig: row.sig, ...(photo ? { photo } : {})
   });
