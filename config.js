@@ -2,7 +2,7 @@
 // เว็บชุดเดียวใช้สองชุด: สภานักเรียน (หน้าแรก) และครู (/kru/) เลือกจาก path ของ URL
 export const SITES = {
   council: { API_URL: 'https://script.google.com/macros/s/AKfycbxTd58NuvRzp2L23TT23PsUyyVdP7dM2F7SuMUly0ghKuXo8-u-sYGAreGnPZinvalp/exec', LIFF_ID: '2012621753-NRryDlXr' },
-  kru: { API_URL: '', LIFF_ID: '' }
+  kru: { API_URL: 'https://script.google.com/macros/s/AKfycbzW_HxG4rl2XLcwN4tz3WnYRtqPJJmzKmx6MxdZSYajSe5wdNMdQBn5R7jTx1PmKus/exec', LIFF_ID: '2012621753-jpAQL81M' }
 };
 export function siteOf(pathname) { return /(^|\/)kru(\/|$)/.test(pathname || '') ? 'kru' : 'council'; }
 export const SITE = siteOf(typeof location !== 'undefined' ? location.pathname : '/');
