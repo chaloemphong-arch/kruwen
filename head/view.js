@@ -162,7 +162,7 @@ export function renderToast(toast) {
 
 // หน้าเต็มจอ (not_head / not_bound / auth / ผิดพลาด) · link: { href, label } ไปหน้าเวรของฉัน
 export function renderMessage(title, text, link) {
-  return '<div class="pad mid center"><p class="title">' + esc(title) + '</p><p>' + esc(text) + '</p>' +
+  return '<div class="pad mid center"><p class="title">' + esc(title) + '</p>' + (text ? '<p>' + esc(text) + '</p>' : '') +
     (link ? '<a class="btn pri" href="' + esc(link.href) + '">' + esc(link.label) + '</a>' : '') + '</div>';
 }
 

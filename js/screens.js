@@ -432,7 +432,7 @@ export function my(st) {
     return `<div class="nrow${st.today && d.date === st.today ? ' today' : ''}"><span class="dd">${date}</span><span class="nm"><b>${esc(d.place || d.label || d.duty_code)}</b>${sub ? `<small>${sub}</small>` : ''}</span><span class="dst ${cls}">${esc(text)}</span></div>`;
   };
   const rows = r.days.length ? r.days.map(dayRow).join('') : '<p class="none">เดือนนี้ไม่มีวันเวร</p>';
-  const headLink = r.canHead ? `<button class="link" data-act="toHead">เปิดใบเช็ค${esc(headWord())}</button>` : '';
+  const headLink = r.canHead ? '<button class="link" data-act="toHead">เปิดใบเช็คชื่อ</button>' : '';
   const nameChange = r.canSelfChange ? '<button class="sublink" data-act="pickChange">เลือกชื่อผิด? เปลี่ยนชื่อ</button>' : '';
   return `<div class="myd">${header}<div class="mybody">${top}<div class="grp list"><div class="sub">รายการเวร</div>${rows}</div>${headLink}${nameChange}</div></div>`;
 }
