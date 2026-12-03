@@ -1,6 +1,6 @@
 // ตัวควบคุมหน้าครูเวร: อ่าน ?p=&k= (สแกน) หรือไม่มี p (เวรของฉัน) แล้วเลือกหน้าจอจากผล call()
 // import ได้ใน Node (เทสต์ใช้ routeFor): โค้ดที่แตะ document/window/navigator อยู่ในฟังก์ชันเท่านั้น
-import { storageKey } from '../config.js';
+import { storageKey, API_URL } from '../config.js';
 import { call, setIdentity, setTransport, retryNow } from './api.js';
 import { initIdentity, mockScenario, viewParam } from './liff.js';
 import * as camera from './camera.js';
@@ -620,7 +620,11 @@ function showOpenInLine(id) {
   if (btn) btn.addEventListener('click', () => { show('loading', { title: 'กำลังเปิด' }); id.login(); });
 }
 
+// ชุดครูยังไม่มี id จนกว่าจะเปิดใช้จริง: API_URL ว่างและไม่ใช่หน้าทดลอง (?mock=) = ยังไม่เปิดใช้
+export function notOpenYet(apiUrl, search) { return !apiUrl && mockScenario(search) === null; }
+
 export async function start() {
+  if (notOpenYet(API_URL, location.search)) return show('error', { message: 'ยังไม่เปิดใช้' });
   // ?v=head = หน้าหัวหน้าเวร (ใบเช็ค) แยกตัวควบคุม โหลดเฉพาะเมื่อเปิดหน้านี้ (อ่านจาก liff.state ด้วย)
   if (viewParam(location.search) === 'head') {
     show('loading', { title: 'กำลังเปิด' });
