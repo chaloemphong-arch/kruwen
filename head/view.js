@@ -170,6 +170,7 @@ export function renderMessage(title, text, link) {
 
 // ชื่อหน้า: วันนี้ / ย้อนหลัง / วันที่กำลังจะมาถึง (หลังบ้านใส่ preview ให้วันอนาคต)
 export function pageTitle(view) {
+  if (view && view.title) return view.title; // ใบเช็คทดลอง
   if (view && view.isToday === false) return view.preview ? 'เวรที่กำลังจะมาถึง' : 'สถานะเวรย้อนหลัง';
   return 'สถานะเวรวันนี้';
 }
@@ -215,10 +216,11 @@ function header(view) {
   const title = pageTitle(view);
   const solo = (view.sessions || []).length < 2;
   return '<header class="hdr' + (solo ? ' solo' : '') + '">' +
-    (view.nav
+    (view.nav && !view.title
       ? '<div class="r1"><b>' + title + '</b></div>' + dayNav(view)
       : '<div class="r1"><b>' + title + '</b><span class="muted">' + esc(view.dateThai) + ' · ' + esc(view.nowHHMM) + '</span></div>') +
     (view.canClearAll ? '<button class="clr" data-act="clearall">ล้างสถานะทั้งหมด</button>' : '') +
+    (view.canTryReset ? '<button class="clr" data-act="tryreset">ล้างสถานะทดลอง</button>' : '') +
     '</header>';
 }
 

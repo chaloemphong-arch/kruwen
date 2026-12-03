@@ -1,7 +1,7 @@
 // ตัวควบคุมหน้าหัวหน้าเวร (?v=head): กติกาเดียว แตะแถว → เลือกสถานะ
 // เปิดจาก web/js/app.js start() · โค้ดที่แตะ document/window อยู่ในฟังก์ชันเท่านั้น
 import { call, setIdentity, setTransport } from '../js/api.js';
-import { mockScenario } from '../js/liff.js';
+import { mockScenario, queryParam } from '../js/liff.js';
 import { storageKey } from '../config.js';
 import { withTitle, setAddKru, setHeadWord, headWord } from '../js/names.js';
 import { renderPage, renderRow, renderSheet, renderToast, renderMessage, renderCalendar, mergeNeedsKeys, defaultTab, clampTab, renderHeadCam, renderHeadPreview, needsEvidence } from './view.js';
@@ -41,6 +41,10 @@ function rowEl(key) { return Array.from(document.querySelectorAll('[data-act="ro
 function ui() { return { filter: H.filter, needsKeys: H.needsKeys, saving: H.saving, stale: H.stale, showLate: H.showLate, tab: H.tab }; }
 
 // ลิงก์ "เวรของฉัน" = หน้าเดิมไม่มี ?v (โหมดทดลองไปหน้า mock=my)
+// ใบเช็คทดลอง (?v=head&try=1): ทุกคำขอของใบเช็คส่ง try:true
+export function tryBody(on, body) { return on ? Object.assign({ try: true }, body) : body; }
+function hcall(action, body, opts) { return call(action, tryBody(H.try, body), opts); }
+
 function myDutyHref() { return location.pathname + (H.mock !== null ? '?mock=my' : ''); }
 
 function showMessage(title, text, withLink) {
@@ -174,7 +178,7 @@ async function loadFull(row) {
   if (H.full[id]) return;
   const body = { checkinId: k.id, size: 'full' };
   if (k.which) body.which = k.which;
-  const url = dataUrl(await call('headPhoto', body, { retries: 1 }));
+  const url = dataUrl(await hcall('headPhoto', body, { retries: 1 }));
   if (!url) {
     H.fullFail[id] = true;
     if (H.sheetKey === row.key) drawSheet(false);
@@ -366,7 +370,7 @@ async function save(key, next, action, body) {
   H.saving[key] = { next: next || null };
   H.pending++;
   drawRow(key);
-  const res = await call(action, body, { retries: 0 });
+  const res = await hcall(action, body, { retries: 0 });
   H.pending--;
   delete H.saving[key];
   if (res.code === 'auth') { reloadForAuth(res); return null; }
@@ -408,7 +412,7 @@ async function refresh(force) {
   if (!force && (document.visibilityState !== 'visible' || !idle())) return;
   // ผลรีเฟรชที่ออกไปก่อนการบันทึก/เลิกทำ/วาดใหม่ ทิ้งไป (กันข้อมูลเก่าทับผลที่ใหม่กว่า)
   const seq = H.seq;
-  const res = await call('headView', H.previewDate ? { date: H.previewDate } : {}, { retries: 0 });
+  const res = await hcall('headView', H.previewDate ? { date: H.previewDate } : {}, { retries: 0 });
   if (res.code === 'auth') return reloadForAuth(res);
   if (res.code === 'network') return setStale(true);
   if (!res.ok) return;
@@ -439,6 +443,7 @@ const ACTIONS = {
   tab: (d) => selectTab(Number(d.i), true),
   undo: () => undo(),
   clearall: () => clearAll(),
+  tryreset: () => tryReset(),
   // ลูกศร ‹ › เลื่อนวัน (วันที่มาจาก view.nav ของหลังบ้าน) · กลับวันนี้ = ไม่ส่งวันที่
   day: (d) => goDate(d.d),
   // แตะวันที่ = ปฏิทินวันเวร (กดได้เฉพาะวันในรายการ) · เลือกวัน = ปิดแล้วไปวันนั้น
@@ -454,7 +459,7 @@ const ACTIONS = {
 
 async function goDate(date) {
   if (H.pending > 0 || !H.view || (date && date === H.view.date)) return;
-  const res = await call('headView', date ? { date } : {}, { retries: 1 });
+  const res = await hcall('headView', date ? { date } : {}, { retries: 1 });
   if (!res.ok) return showToast(res.message || 'เปิดไม่สำเร็จ ลองอีกครั้ง');
   H.previewDate = res.isToday ? '' : res.date; H.tab = null; H.filter = 'all'; H.needsKeys = null; H.stale = false;
   closeSheet(false);
@@ -470,7 +475,22 @@ async function clearAll() {
   const req = ++H.req;
   H.pending++;
   showToast('กำลังล้างสถานะ…', null, true);
-  const res = await call('headClearAll', { date: H.view.date, pointId: '' }, { retries: 0 });
+  const res = await hcall('headClearAll', { date: H.view.date, pointId: '' }, { retries: 0 });
+  H.pending--;
+  if (res.code === 'auth') return reloadForAuth(res);
+  takeView(req, res.view);
+  showToast(res.ok ? res.toast : res.message);
+}
+
+// แอดมิน: ล้างสถานะทดลองของทุกคน (รายชื่อคนเข้าร่วมยังอยู่) · ไม่มีเลิกทำ จึงถามยืนยันก่อน
+async function tryReset() {
+  if (H.pending > 0 || !H.view) return;
+  if (!window.confirm('ล้างสถานะทดลองของทุกคน?')) return;
+  H.seq++;
+  const req = ++H.req;
+  H.pending++;
+  showToast('กำลังล้างสถานะ…', null, true);
+  const res = await hcall('headClearAll', { date: H.view.date }, { retries: 0 });
   H.pending--;
   if (res.code === 'auth') return reloadForAuth(res);
   takeView(req, res.view);
@@ -512,6 +532,7 @@ export async function startHead(identity) {
     window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => syncPager(false), 100); });
   } catch (e) { /* ไม่เป็นไร */ }
   H.mock = mockScenario(location.search);
+  H.try = queryParam(location.search, 'try') === '1';
   if (H.mock !== null) {
     setTransport(headMockTransport(H.mock || 'morning'));
     setIdentity({});
@@ -522,7 +543,8 @@ export async function startHead(identity) {
   }
   showLoading('กำลังเปิดใบเช็ค');
   const onRetry = (n) => showLoading('ยังโหลดไม่สำเร็จ กำลังลองใหม่ (ครั้งที่ ' + n + ')');
-  const home = await call('headHome', {}, { onRetry, retries: 5 });
+  // ใบเช็คทดลอง: คนเข้าร่วมไม่ใช่หัวหน้าเวร จึงไม่ถาม headHome (ไม่มีปฏิทิน/ดูล่วงหน้า)
+  const home = H.try ? { ok: true, nameAddKru: true, headWord: '' } : await call('headHome', {}, { onRetry, retries: 5 });
   if (!home.ok) return showError(home);
   H.showLate = lateVisible(home);
   H.canPreview = !!home.isAdmin;
@@ -530,12 +552,12 @@ export async function startHead(identity) {
   H.today = home.today || '';
   setAddKru(home.nameAddKru);
   setHeadWord(home.headWord);
-  let view = await call('headView', {}, { onRetry, retries: 5 });
+  let view = await hcall('headView', {}, { onRetry, retries: 5 });
   if (!view.ok) return showError(view);
   // วันนี้ไม่มีเวร (เช่น เสาร์อาทิตย์ หรือก่อนวันเริ่มใช้จริง) → แอดมินเห็นวันเวรถัดไปทันที
   if (H.canPreview && !(view.sessions || []).length && view.nav && view.nav.next) {
     const date = view.nav.next;
-    const next = await call('headView', { date }, { onRetry, retries: 2 });
+    const next = await hcall('headView', { date }, { onRetry, retries: 2 });
     if (next.ok && (next.sessions || []).length) { view = next; H.previewDate = date; }
   }
   mountShell();

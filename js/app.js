@@ -61,7 +61,9 @@ function setClock(hhmm) { if (hhmm) A.clock = { min: toMin(hhmm), at: Date.now()
 function nowMin() { return A.clock ? A.clock.min + Math.floor((Date.now() - A.clock.at) / 60000) : null; }
 function actionsOpen(c) { const n = nowMin(); return n === null || n <= toMin(c.actionsUntil); }
 function photoOpen(c) { const n = nowMin(); return n === null || n <= toMin(c.photoUntil); }
-function canRename(c) { const n = nowMin(); return A.line && !A.viaProxy && n !== null && n <= toMin(c.renameUntil); }
+// renameUntil null = จุดทดลอง ไม่มีเปลี่ยนชื่อ
+export function renameOpenAt(until, n) { return until !== null && until !== undefined && until !== '' && n !== null && n !== undefined && n <= toMin(until); }
+function canRename(c) { return A.line && !A.viaProxy && renameOpenAt(c.renameUntil, nowMin()); }
 
 function store(key, value) {
   try {
@@ -515,7 +517,19 @@ async function confirmYes() {
   if (!r.ok) return showError(r, mode !== 'scan');
   rememberTeacher(r.teacher);
   if (mode === 'scan') return doScan();
+  if (A.tryJoin) return doTryJoin(); // เข้าร่วมทดลองแต่ยังไม่เคยเลือกชื่อ: เลือกชื่อเสร็จแล้วเข้าร่วมต่อ
   return doMy();
+}
+
+// ---------- เข้าร่วมทดลอง (QR ?v=try) ----------
+async function doTryJoin() {
+  show('loading', { title: 'กำลังเข้าร่วมทดลอง' });
+  const r = await call('tryJoin', {}, retrying);
+  if (r.ok) { A.tryJoin = false; return doMy(); }
+  if (r.code === 'not_bound') { A.tryJoin = true; return showError(r); }
+  A.tryJoin = false;
+  if (r.code === 'try_closed') return show('error', { message: 'ตอนนี้ไม่ได้เปิดทดลอง', back: 'my' });
+  return showError(r, 'my');
 }
 
 // ---------- เวรของฉัน ----------
@@ -544,9 +558,9 @@ async function doTeam() {
 
 // push = แตะปุ่มเปิดเอง: เก็บหน้าเดิมไว้ในประวัติ กดย้อนกลับแล้วกลับมาหน้าเวรของฉัน (ไม่ปิดหน้าทั้งหมด)
 // ไปเองอัตโนมัติ (ไม่มีเวรของตัวเอง) = แทนที่หน้าเดิม
-function toHead(push) {
+function toHead(push, tryScope) {
   show('loading', { title: 'กำลังเปิด' });
-  const url = location.pathname + '?v=head' + (A.mock !== null ? '&mock=morning' : '');
+  const url = location.pathname + '?v=head' + (tryScope ? '&try=1' : '') + (A.mock !== null ? '&mock=morning' : '');
   if (push) location.assign(url); else location.replace(url);
 }
 
@@ -554,6 +568,7 @@ function toHead(push) {
 const ACTIONS = {
   my: () => doMy(),
   toHead: () => toHead(true),
+  toTry: () => toHead(true, true),
   myMonth: (d) => doMy(d.m),
   team: () => { A.teamFrom = A.screen; return doTeam(); },
   teamBack: () => (A.teamFrom === 'success' || A.teamFrom === 'menu' ? showHome() : doMy()),
@@ -676,7 +691,7 @@ export async function start() {
   if (A.mock !== null && !A.P && !noGateMock(A.mock)) { A.P = 'gate1'; A.K = 'tok-gate1'; }
   if (noGateMock(A.mock)) A.P = '';
   A.timer = setInterval(tick, 30000);
-  if (A.P) doScan(); else doMy();
+  if (A.P) doScan(); else if (viewParam(location.search) === 'try') doTryJoin(); else doMy();
 }
 
 // เฉพาะเทสต์: เข้าถึงสถานะและปุ่มโดยไม่ต้องมี DOM จริง

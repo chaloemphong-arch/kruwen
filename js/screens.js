@@ -433,8 +433,9 @@ export function my(st) {
   };
   const rows = r.days.length ? r.days.map(dayRow).join('') : '<p class="none">เดือนนี้ไม่มีวันเวร</p>';
   const headLink = r.canHead ? `<button class="link" data-act="toHead">${esc(r.headLinkLabel || 'เปิดใบเช็คหัวหน้าเวร')}</button>` : '';
+  const tryLink = r.canTry ? `<button class="link" data-act="toTry">${esc(r.tryLinkLabel || 'เปิดใบเช็คทดลอง')}</button>` : '';
   const nameChange = r.canSelfChange ? '<button class="sublink" data-act="pickChange">เลือกชื่อผิด? เปลี่ยนชื่อ</button>' : '';
-  return `<div class="myd">${header}<div class="mybody">${top}<div class="grp list"><div class="sub">รายการเวร</div>${rows}</div>${headLink}${nameChange}</div></div>`;
+  return `<div class="myd">${header}<div class="mybody">${top}<div class="grp list"><div class="sub">รายการเวร</div>${rows}</div>${tryLink}${headLink}${nameChange}</div></div>`;
 }
 
 export { renderTeam as team } from './team.js';

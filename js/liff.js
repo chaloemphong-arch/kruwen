@@ -5,13 +5,16 @@ import { LIFF_ID } from '../config.js';
 const SDK = 'https://static.line-scdn.net/liff/edge/versions/2.24.0/sdk.js';
 
 // ?v=<หน้า> จาก query ตรง ๆ หรือจาก liff.state (เปิดผ่าน liff.line.me/<id>?v=head ครั้งแรกจะได้ ?liff.state=%3Fv%3Dhead ก่อน liff.init)
-export function viewParam(search) {
+export function viewParam(search) { return queryParam(search, 'v'); }
+
+// พารามิเตอร์ใดก็ได้ จาก query ตรง ๆ หรือจาก liff.state (เช่น try=1 ของใบเช็คทดลอง)
+export function queryParam(search, name) {
   const q = new URLSearchParams(search || '');
-  if (q.get('v')) return q.get('v');
+  if (q.get(name)) return q.get(name);
   const st = q.get('liff.state');
   if (!st) return null;
   const i = st.indexOf('?');
-  return new URLSearchParams(i >= 0 ? st.slice(i + 1) : st).get('v');
+  return new URLSearchParams(i >= 0 ? st.slice(i + 1) : st).get(name);
 }
 
 export function mockScenario(search) {
