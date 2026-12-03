@@ -1,6 +1,6 @@
 // เรียก API หลังบ้าน (Apps Script doPost) แบบ POST text/plain (เลี่ยง CORS preflight)
 // เน็ตล้มเหลว → ลองใหม่ตาม retryDelays แล้ว 15 วินาทีไปเรื่อย ๆ
-import { API_URL } from '../config.js';
+import { API_URL, storageKey } from '../config.js';
 
 export const retryDelays = [2000, 4000, 8000, 15000];
 
@@ -13,7 +13,7 @@ let transport = null;
 
 // บัตรผ่านของระบบ: หลังบ้านออกให้หลังตรวจกับ LINE แล้ว ส่งกลับไปพร้อม idToken
 // ครั้งต่อไปจะได้ไม่ต้องถาม LINE ใหม่ (เก็บในเครื่อง ถ้าเก็บไม่ได้ก็แค่ช้าลงเท่าเดิม)
-const SESSION_KEY = 'duty.session';
+const SESSION_KEY = storageKey('duty.session');
 let session = '';
 try { session = (typeof localStorage !== 'undefined' && localStorage.getItem(SESSION_KEY)) || ''; } catch (e) { session = ''; }
 function keepSession(v) {

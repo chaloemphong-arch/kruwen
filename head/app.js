@@ -2,6 +2,7 @@
 // เปิดจาก web/js/app.js start() · โค้ดที่แตะ document/window อยู่ในฟังก์ชันเท่านั้น
 import { call, setIdentity, setTransport } from '../js/api.js';
 import { mockScenario } from '../js/liff.js';
+import { storageKey } from '../config.js';
 import { withTitle, setAddKru } from '../js/names.js';
 import { renderPage, renderRow, renderSheet, renderToast, renderMessage, renderCalendar, mergeNeedsKeys, defaultTab, clampTab, renderHeadCam, renderHeadPreview, needsEvidence } from './view.js';
 import { openLiveCamera, capture, stop as stopCamera } from '../js/camera.js';
@@ -11,7 +12,7 @@ const UNDO_MS = 4000; // แถบที่มีปุ่มเลิกทำ
 const HINT_MS = 3000; // แถบแจ้งเหตุผลที่ปุ่มกดไม่ได้ (ยังไม่ถึงเวลา / ล็อก)
 const TOAST_MS = 8000;
 const REFRESH_MS = 60000;
-const AUTH_KEY = 'head.authReload';
+const AUTH_KEY = storageKey('head.authReload');
 const AUTH_RELOAD_GAP_MS = 120000;
 
 // seq = รุ่นของจอ (ผลรีเฟรชที่ออกก่อนรุ่นนี้ทิ้ง) · req/appliedReq = ลำดับคำขอบันทึก/เลิกทำ (ผลที่ตอบช้ากว่าไม่ทับผลใหม่)

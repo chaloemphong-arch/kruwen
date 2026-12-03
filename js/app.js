@@ -1,5 +1,6 @@
 // ตัวควบคุมหน้าครูเวร: อ่าน ?p=&k= (สแกน) หรือไม่มี p (เวรของฉัน) แล้วเลือกหน้าจอจากผล call()
 // import ได้ใน Node (เทสต์ใช้ routeFor): โค้ดที่แตะ document/window/navigator อยู่ในฟังก์ชันเท่านั้น
+import { storageKey } from '../config.js';
 import { call, setIdentity, setTransport, retryNow } from './api.js';
 import { initIdentity, mockScenario, viewParam } from './liff.js';
 import * as camera from './camera.js';
@@ -64,8 +65,8 @@ function canRename(c) { const n = nowMin(); return A.line && !A.viaProxy && n !=
 
 function store(key, value) {
   try {
-    if (value === undefined) return localStorage.getItem(key);
-    localStorage.setItem(key, value);
+    if (value === undefined) return localStorage.getItem(storageKey(key));
+    localStorage.setItem(storageKey(key), value);
   } catch (e) { /* โหมดส่วนตัว/บล็อก storage */ }
   return null;
 }

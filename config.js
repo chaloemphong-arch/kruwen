@@ -1,3 +1,12 @@
 // ค่าที่หน้าเว็บต้องรู้ (ไม่ใช่ความลับ): ใส่หลัง deploy Apps Script และสร้าง LIFF app
-export const API_URL = 'https://script.google.com/macros/s/AKfycbxTd58NuvRzp2L23TT23PsUyyVdP7dM2F7SuMUly0ghKuXo8-u-sYGAreGnPZinvalp/exec'; // https://script.google.com/macros/s/<deployment id>/exec
-export const LIFF_ID = '2012621753-NRryDlXr'; // เช่น 2006543210-xxxxxxxx
+// เว็บชุดเดียวใช้สองชุด: สภานักเรียน (หน้าแรก) และครู (/kru/) เลือกจาก path ของ URL
+export const SITES = {
+  council: { API_URL: 'https://script.google.com/macros/s/AKfycbxTd58NuvRzp2L23TT23PsUyyVdP7dM2F7SuMUly0ghKuXo8-u-sYGAreGnPZinvalp/exec', LIFF_ID: '2012621753-NRryDlXr' },
+  kru: { API_URL: '', LIFF_ID: '' }
+};
+export function siteOf(pathname) { return /(^|\/)kru(\/|$)/.test(pathname || '') ? 'kru' : 'council'; }
+export const SITE = siteOf(typeof location !== 'undefined' ? location.pathname : '/');
+export const API_URL = SITES[SITE].API_URL;
+export const LIFF_ID = SITES[SITE].LIFF_ID;
+// คีย์ localStorage/sessionStorage: ชุดครูมี prefix 'kru.' จะได้ไม่ปนกับชุดสภา (สภาไม่เปลี่ยน)
+export function storageKey(k, site = SITE) { return site === 'kru' ? 'kru.' + k : k; }
