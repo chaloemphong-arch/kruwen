@@ -17,7 +17,7 @@ const PILLS = ['p-ok', 'p-head', 'p-leave', 'p-miss', 'p-idle'];
 function safeImg(url) { return /^data:image\/(jpeg|png|webp|gif|svg\+xml);base64,[A-Za-z0-9+/=]+$/.test(String(url || '')) ? url : ''; }
 
 // เลขจุดจากรหัสเวร: ตัดวงเล็บกะท้ายออก '1(1)' -> '1'
-export function pointNo(dutyCode) { return String(dutyCode || '').split('(')[0].trim(); }
+export function pointNo(dutyCode) { return String(dutyCode || '').split('(')[0].trim().replace(/^TRY/, ''); } // TRY1 → 1
 
 // ป้ายเลขจุด (แทนรหัสเวรเดิม): สี่เหลี่ยมเทา เลขดำ เหมือนกันทุกจุด (23 พ.ย. 2569: ไม่ใช้สีจุดแล้ว)
 function pno(row) {

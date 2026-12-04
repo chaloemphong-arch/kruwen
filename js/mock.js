@@ -75,7 +75,7 @@ function scanResult(scenario) {
 function myResult() {
   const day = (date, status, note, code = '1(1)', place = '') => ({ date, duty_code: code, label: code, place: place || (code === '2(1)' ? 'ประตู 2' : 'ประตู 1'), session: 'เช้า', time: '07.30–08.15', status, note });
   return withKind('my', {
-    teacher: ME, canSelfChange: false, canHead: false, headLinkLabel: 'เปิดใบเช็คหัวหน้าเวร', showWeekday: false, canTry: false, tryLinkLabel: 'เปิดใบเช็คทดลอง',
+    teacher: ME, canSelfChange: false, canHead: false, headLinkLabel: 'เปิดใบเช็คหัวหน้าเวร', showWeekday: false, canTry: false, tryLinkLabel: 'เปิดใบเช็คหัวหน้าเวร (ทดลอง)', tryMode: false,
     today: [{ date: '2026-11-20', duty_code: '1(1)', place: 'ประตู 1', session: 'เช้า', time: '07.30–08.15', status: 'มา', note: 'เพื่อนลงชื่อให้' }],
     next: { date: '2026-11-27', duty: summary(DUTY), session: 'เช้า', place: 'ประตู 1', time: '07.30–08.15' },
     days: [day('2026-11-06', 'มา', 'หัวหน้าเวรเช็คให้'), day('2026-11-11', 'ไปแทน', 'แทนครูวิชัย รักเรียน', '2(1)'),
@@ -102,7 +102,7 @@ function myCouncilResult() {
 function teamResult() {
   const row = (key, dutyCode, place, name, kind, by = '', extra = {}) => Object.assign({ key, dutyCode, place, name, me: false, sub: '', mark: { kind, by } }, extra);
   const P1 = 'จุดที่ 1 ประตู 1', P3 = 'จุดที่ 3 ตรวจอาคาร';
-  return withKind('team', { date: '2026-11-20', dateThai: '20 พ.ย. 2569', weekdayThai: 'ศุกร์', sessions: [
+  return withKind('team', { date: '2026-11-20', dateThai: '20 พ.ย. 2569', weekdayThai: 'ศุกร์', tryMode: false, sessions: [
     { session: 'เช้า', label: 'ช่วงเช้า', time: '07.30–08.15', mine: true, rows: [
       row('1|a', '1(1)', P1, 'ศิริพร (ฝน)', 'tick'),
       row('1|b', '1(1)', P1, 'สมหญิง (หญิง)', 'tick', 'หัวหน้าเวรเช็ค', { me: true, sub: 'ครูเกศินี แทน' }),

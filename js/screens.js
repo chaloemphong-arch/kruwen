@@ -130,7 +130,9 @@ const rowB = (act, icon, label, dot) => `<button class="rowbtn" data-act="${act}
 // st: {actionsOpen, photoDot}
 const actCard = (st) => (st.actionsOpen
   ? `<div class="grp">${st.photoDot ? rowB('photo', ICON2.cam, 'ถ่ายรูปรายงาน', true) : ''}${rowB('proxy', ICON2.users, 'ลงเวลาให้...')}${rowB('report', ICON2.alert, 'รายงานเหตุการณ์')}</div>` : '');
-const navCard = () => `<div class="grp">${rowB('team', ICON2.list, 'ใบเช็คเวรวันนี้')}${rowB('my', ICON2.cal, 'ดูเวรปฏิบัติหน้าที่ประจำวัน')}</div>`;
+// ลงเวลาที่จุดทดลอง (รหัส TRY…) = ปุ่มใบเช็คพาไปของทดลอง
+const isTryDuty = (d) => String((d && d.code) || '').indexOf('TRY') === 0;
+const navCard = (d) => `<div class="grp">${rowB('team', ICON2.list, isTryDuty(d) ? 'ใบเช็คเวรวันนี้ (ทดลอง)' : 'ใบเช็คเวรวันนี้')}${rowB('my', ICON2.cal, 'ดูเวรปฏิบัติหน้าที่ประจำวัน')}</div>`;
 const signedCard = (st) => {
   const signed = st.signed || [], skipped = st.skipped || [];
   if (!signed.length) return '';
@@ -175,7 +177,7 @@ export function success(st) {
    <p class="tt">${fmtT(c.time)}</p><p class="pl bal">${esc(placeFull(d))}</p><p class="rg">${rng(d)}</p>
    ${c.asSubstituteFor ? sub('rg', `มาแทน ${esc(kru(c.asSubstituteFor.name))}`) : ''}${st.renamed && st.teacherName ? sub('rg', `เปลี่ยนเป็น ${esc(kru(st.teacherName))} แล้ว`) : ''}
    ${pill}${np && np.retrying && st.photoOpen ? sub('rg', 'กำลังลองส่งรูปใหม่') : ''}</header>
-   ${signedCard(st)}${actCard({ actionsOpen: st.actionsOpen, photoDot: photoFirst })}${navCard()}${renameLink(st)}</div>${sheetHtml(st.sheet)}</div>`;
+   ${signedCard(st)}${actCard({ actionsOpen: st.actionsOpen, photoDot: photoFirst })}${navCard(d)}${renameLink(st)}</div>${sheetHtml(st.sheet)}</div>`;
 }
 
 // st: {c, actionsOpen, photoOpen, canRename, viaProxy:{name,time}|null, photoSent, error, signed, skipped, sheet}
@@ -187,7 +189,7 @@ export function menu(st) {
   const photoDot = !!(c.photoRequired && !c.hasPhoto && !st.photoSent && st.photoOpen);
   return `<div class="ap"><div class="scroll"><header class="ahd mhd"><div class="ring">${ICON2.checkT}</div><div>${head}</div></header>
    ${st.error ? `<div class="err">${esc(st.error)}</div>` : ''}
-   ${st.viaProxy ? '' : signedCard(st) + actCard({ actionsOpen: st.actionsOpen, photoDot })}${navCard()}${renameLink(st)}</div>${sheetHtml(st.sheet)}</div>`;
+   ${st.viaProxy ? '' : signedCard(st) + actCard({ actionsOpen: st.actionsOpen, photoDot })}${navCard(d)}${renameLink(st)}</div>${sheetHtml(st.sheet)}</div>`;
 }
 
 const camBar = (left) => `<div class="cambar">${left}<button class="shutter" data-act="shoot" aria-label="ถ่ายรูป"></button>
@@ -393,7 +395,7 @@ const bigDate = (ymd, today) => {
 };
 
 // st: {r (my), month 'YYYY-MM', currentMonth 'YYYY-MM', today 'YYYY-MM-DD' (ไม่มีก็ได้)}
-const SHEET_BTN = `<button class="sheetbtn" data-act="team">${ICON.list}<span>ใบเช็คเวรวันนี้</span><span class="chev">›</span></button>`;
+const sheetBtn = (tryMode) => `<button class="sheetbtn" data-act="team">${ICON.list}<span>ใบเช็คเวรวันนี้${tryMode ? ' (ทดลอง)' : ''}</span><span class="chev">›</span></button>`;
 
 export function my(st) {
   const r = st.r, next = r.next, todays = r.today || [];
@@ -407,13 +409,13 @@ export function my(st) {
   let top;
   if (todays.length === 1) {
     const d = todays[0], [text, cls] = todayStatus(d);
-    top = `<div class="grp topc"><div class="sub">เวรวันนี้</div><div class="nextd">${bigDate(d.date, true)}<div><p class="nx">${esc(d.place)}</p>${timeP(d.time)}<p class="tst ${cls}">${esc(text)}</p></div></div>${SHEET_BTN}</div>`;
+    top = `<div class="grp topc"><div class="sub">เวรวันนี้</div><div class="nextd">${bigDate(d.date, true)}<div><p class="nx">${esc(d.place)}</p>${timeP(d.time)}<p class="tst ${cls}">${esc(text)}</p></div></div>${sheetBtn(r.tryMode)}</div>`;
   } else if (todays.length > 1) {
     const lines = todays.map((d) => {
       const [text, cls] = todayStatus(d);
       return `<div class="ln"><div><p class="nx">${esc(d.place)}</p>${timeP(d.time)}</div><p class="tst ${cls}">${esc(text)}</p></div>`;
     }).join('');
-    top = `<div class="grp topc"><div class="sub">เวรวันนี้</div><div class="nextd two">${bigDate(todays[0].date, true)}<div>${lines}</div></div>${SHEET_BTN}</div>`;
+    top = `<div class="grp topc"><div class="sub">เวรวันนี้</div><div class="nextd two">${bigDate(todays[0].date, true)}<div>${lines}</div></div>${sheetBtn(r.tryMode)}</div>`;
   } else if (next) {
     const rel = relDay(st.today, next.date);
     const relHtml = rel ? `<span class="rel${rel.strong ? ' strong' : ''}">${rel.strong ? '<i class="dot"></i>' : ''}${rel.text}</span>` : '';
