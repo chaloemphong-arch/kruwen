@@ -204,7 +204,6 @@ textarea{width:100%;min-height:90px;border:1px solid var(--line);border-radius:1
 .team .sub{padding:8px 14px 6px;border-bottom:1px solid var(--line);font-size:16px;font-weight:600;color:#374151}
 .team .nrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 14px;min-height:56px;border-bottom:1px solid var(--line)}
 .team .nrow:last-child{border-bottom:0}
-.team .nrow.me{background:#F3F8FE}
 .team .pno{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font-size:17px;font-weight:600;background:#E8ECF2;color:#374151}
 .team .nm{min-width:0}
 .team .nm b{display:block;font-size:18px;font-weight:600;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

@@ -10,7 +10,7 @@ const mark = (m) => {
   return '<span class="tk"></span>';
 };
 
-const row = (x) => `<div class="nrow${x.me ? ' me' : ''}"><span class="pno">${esc(pointNo(x.dutyCode))}</span><span class="nm"><b>${esc(withTitle(x.name))}</b>${x.sub ? `<small>${esc(x.sub)}</small>` : ''}</span>${mark(x.mark)}</div>`;
+const row = (x) => `<div class="nrow"><span class="pno">${esc(pointNo(x.dutyCode))}</span><span class="nm"><b>${esc(withTitle(x.name))}</b>${x.sub ? `<small>${esc(x.sub)}</small>` : ''}</span>${mark(x.mark)}</div>`;
 
 export function renderTeam(st) {
   const r = st.r, ss = r.sessions || [];
