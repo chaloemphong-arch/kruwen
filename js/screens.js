@@ -78,12 +78,20 @@ export function searchResults(st = {}) {
 export function pick(st) {
   const mode = st.mode, changing = mode === 'rename' || mode === 'change';
   const cands = mode === 'scan' ? (st.candidates || []) : [];
-  const sug = cands.length ? `<div class="grp"><div class="sub">ครูที่มีเวรจุดนี้ตอนนี้</div>${cands.map(nameRow).join('')}</div>` : '';
-  const search = `<div class="grp"><label class="sub" for="q">${cands.length ? 'ไม่ใช่? ค้นหาชื่อหรือนามสกุล' : 'ค้นหาชื่อหรือนามสกุล'}</label>
+  const sug = cands.length ? `<div class="grp"><div class="sub pt">รายชื่อเวรจุดนี้</div>${cands.map(nameRow).join('')}</div>` : '';
+  // ไม่มีชื่อในรายชื่อจุดนี้ (เช่น มาแทนเพื่อน): ค้นหาชื่อตัวเอง ผูกเสร็จแล้วระบบสแกนต่อและถามว่ามาแทนใครเอง
+  const label = changing ? 'ค้นหาชื่อหรือนามสกุล'
+    : cands.length ? 'ไม่มีชื่อในจุดนี้ เช่น มาแทนเพื่อน<br>ค้นหาชื่อของตัวเอง' : 'ค้นหาชื่อของตัวเอง';
+  const search = `<div class="grp"><label class="sub" for="q">${label}</label>
   <div class="sbox"><input class="search" id="q" placeholder="เช่น สมชาย หรือ ใจดี" value="${esc(st.query)}" autocomplete="off"></div>
   <div id="qres">${searchResults(st)}</div></div>`;
-  return apPage(changing ? 'เปลี่ยนชื่อ' : 'เลือกชื่อของคุณ', sug + search + (changing ? '' : '<button class="sublink" data-act="pdpa">ข้อมูลที่ระบบเก็บ</button>'),
-    changing ? dock('<button class="btn sec" data-act="cancelPick">ยกเลิก</button>') : '');
+  const pdpaLink = '<button class="sublink" data-act="pdpa">ข้อมูลที่ระบบเก็บ</button>';
+  if (changing) return apPage('เปลี่ยนชื่อ', sug + search, dock('<button class="btn sec" data-act="cancelPick">ยกเลิก</button>'));
+  // ครั้งแรก (แบบ 3 · 6 ธ.ค.): ไอคอนคน+บวก วงเขียว + บอกว่าเป็นการผูกชื่อกับระบบ + ป้ายเขียว "ทำครั้งเดียว"
+  // มีรายชื่อจุดให้แตะ → "แตะชื่อ" · มาจากลิงก์ (ไม่มีรายชื่อ ต้องพิมพ์ค้นก่อน) → "ค้นหาชื่อ"
+  const how = cands.length ? 'แตะชื่อของคุณ' : 'ค้นหาชื่อของคุณ';
+  return `<div class="ap"><div class="scroll"><header class="ahd fhd"><div class="ring">${ICON2.userPlus}</div><p class="ttl">เข้าใช้งานครั้งแรก</p>
+  <p class="s">${how} เพื่อผูกชื่อกับระบบ</p><span class="once">ทำครั้งเดียว</span></header>${sug}${search}${pdpaLink}</div></div>`;
 }
 
 // ข้อความไทยยาว: ตัดบรรทัดได้เฉพาะระหว่างวลี ไม่ให้คำขาดกลาง (เช่น "รูปที่ / ถ่าย")

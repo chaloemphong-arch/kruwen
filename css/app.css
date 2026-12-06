@@ -291,6 +291,13 @@ textarea{width:100%;min-height:90px;border:1px solid var(--line);border-radius:1
 .ap .sublink{margin-top:6px}
 
 /* 6 ธ.ค. 2569: หน้าที่ยังเป็นแบบเก่าเปลี่ยนมาใช้หน้าตาเดียวกัน (เลือกชื่อ · ยืนยันชื่อ · มาแทน · ข้อความกลางจอ · รายงานเหตุการณ์) */
+/* หน้าเลือกชื่อครั้งแรก (แบบ 3 · 6 ธ.ค.): ไอคอนคน+บวก วงเขียว + ป้ายเขียว "ทำครั้งเดียว" + หัวรายชื่อสีฟ้า */
+.ap .fhd{padding:24px 18px 20px;display:grid;justify-items:center;gap:6px}
+.ap .fhd .ring{width:64px;height:64px;margin:0 0 6px;border:0;background:#DDF1E5;color:var(--ok)}
+.ap .fhd .ring svg{width:32px;height:32px}
+.ap .fhd .s{line-height:1.5}
+.ap .fhd .once{display:inline-block;margin-top:4px;padding:3px 12px;border-radius:999px;background:#DDF1E5;color:var(--ok);font-size:16px;font-weight:600;line-height:1.4}
+.ap .sub.pt{color:var(--brand)}
 .ap .nhd{padding:24px 18px 20px;display:grid;justify-items:center;gap:4px}
 .ap .nhd .ring{width:64px;height:64px;margin:0 0 8px;border:0}
 .ap .nhd .ring svg{width:32px;height:32px}
