@@ -439,7 +439,9 @@ export function my(st) {
   const shownNext = !todays.length && next ? next : null;
   const sameAsNext = (d) => shownNext && d.date === shownNext.date && d.status !== 'ไปแทน'
     && String(d.duty_code) === String((shownNext.duty && shownNext.duty.code) || d.duty_code);
-  const days = r.days.filter((d) => !sameAsNext(d));
+  // การ์ดบนเป็นเวรวันนี้ = ไม่แสดงเวรวันนี้ซ้ำในรายการเช่นกัน (ผู้ใช้ 6 ธ.ค.)
+  const inToday = (d) => todays.some((t) => t.date === d.date && String(t.duty_code) === String(d.duty_code));
+  const days = r.days.filter((d) => !sameAsNext(d) && !inToday(d));
   const rows = days.length ? days.map(dayRow).join('') : `<p class="none">${r.days.length ? 'ไม่มีวันเวรอื่นในเดือนนี้' : 'เดือนนี้ไม่มีวันเวร'}</p>`;
   const headLink = r.canHead ? `<button class="link" data-act="toHead">${esc(r.headLinkLabel || 'เปิดใบเช็คหัวหน้าเวร')}</button>` : '';
   const tryLink = r.canTry ? `<button class="link" data-act="toTry">${esc(r.tryLinkLabel || 'เปิดใบเช็คทดลอง')}</button>` : '';
