@@ -564,11 +564,17 @@ function toHead(push, tryScope) {
   if (push) location.assign(url); else location.replace(url);
 }
 
+// เล่มรายงานประจำเดือน (?v=book): เปิดในหน้าเดิม · โหมดทดลองส่ง mock ต่อไปด้วย
+export function bookHref(pathname, mock) {
+  return pathname + '?v=book' + (mock !== null && mock !== undefined ? '&mock=' + encodeURIComponent(mock || '1') : '');
+}
+
 // ---------- ปุ่มทั้งหมด ----------
 const ACTIONS = {
   my: () => doMy(),
   toHead: () => toHead(true),
   toTry: () => toHead(true, true),
+  toBook: () => { show('loading', { title: 'กำลังเปิด' }); location.assign(bookHref(location.pathname, A.mock)); },
   myMonth: (d) => doMy(d.m),
   team: () => { A.teamFrom = A.screen; return doTeam(); },
   teamBack: () => (A.teamFrom === 'success' || A.teamFrom === 'menu' ? showHome() : doMy()),
@@ -643,6 +649,13 @@ export function notOpenYet(apiUrl, search) { return !apiUrl && mockScenario(sear
 export async function start() {
   if (notOpenYet(API_URL, location.search)) return show('error', { message: 'ยังไม่เปิดใช้' });
   // ?v=head = หน้าหัวหน้าเวร (ใบเช็ค) แยกตัวควบคุม โหลดเฉพาะเมื่อเปิดหน้านี้ (อ่านจาก liff.state ด้วย)
+  // ?v=book = เล่มรายงานประจำเดือน (พิมพ์จากคอมพิวเตอร์): นอกแอป LINE ไปหน้าเข้าสู่ระบบ LINE ทันที
+  if (viewParam(location.search) === 'book') {
+    show('loading', { title: 'กำลังเปิด' });
+    const [{ startBook }, id] = await Promise.all([import('../book/app.js'), initIdentity()]);
+    if (id.outside) return id.login();
+    return startBook(id);
+  }
   if (viewParam(location.search) === 'head') {
     show('loading', { title: 'กำลังเปิด' });
     const [{ startHead }, id] = await Promise.all([import('../head/app.js'), initIdentity()]);

@@ -8,6 +8,12 @@ html:has(.bk) .app{max-width:none;min-height:0;background:none;display:block}
 .bk{font-family:"Sarabun",sans-serif;color:#111;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .bk *{box-sizing:border-box}
 .bk-bar{position:sticky;top:0;z-index:5;background:white;border-bottom:1px solid #C8C8C8;padding:10px 16px;font-size:15px;color:#111}
+.bk-bar-in{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;max-width:210mm;margin:0 auto}
+.bk-bar select{font:inherit;padding:6px 10px;border:1px solid #C8C8C8;border-radius:8px;background:white;color:#111}
+.bk-print{font:inherit;font-weight:600;padding:7px 16px;border:0;border-radius:8px;background:#111;color:white;cursor:pointer}
+.bk-print:disabled{background:#C8C8C8;color:#555;cursor:default}
+.bk-stat,.bk-at{color:#555}
+.bk-hint{max-width:210mm;margin:6px auto 0;font-size:13px;color:#777}
 
 .bk-page{width:210mm;height:297mm;overflow:hidden;break-after:page;display:flex;flex-direction:column;
   background:white;margin:16px auto;box-shadow:0 2px 12px rgba(0,0,0,.18)}
@@ -32,7 +38,7 @@ html:has(.bk) .app{max-width:none;min-height:0;background:none;display:block}
 /* ข้อมูลผู้รายงาน */
 .bk-kv{display:grid;grid-template-columns:105pt 1fr;gap:2pt 8pt;padding-left:10pt;flex:none}
 .bk-kv>b{font-weight:600;text-align:right}
-.bk-grp{display:grid;grid-template-columns:1fr 1fr;gap:4pt 14pt;font-size:10.5pt}
+.bk-grp{display:grid;grid-template-columns:1fr 1fr;gap:4pt 14pt;font-size:.955em} /* 10.5pt ที่ 11pt · ย่อตาม .bk-fit */
 .bk-p{font-weight:600}
 .bk-lv{color:#777}
 .bk-body{padding-left:10pt;flex:none}
@@ -43,7 +49,9 @@ html:has(.bk) .app{max-width:none;min-height:0;background:none;display:block}
 .bk-photos{display:flex;flex-direction:column;align-items:center;gap:8pt}
 .bk-prow{display:flex;justify-content:center;gap:8pt;align-items:flex-start}
 .bk-fig{margin:0;display:flex;flex-direction:column;align-items:center}
-.bk-fig img{display:block;border-radius:5pt}
+.bk-photos.bk-wait{height:0;overflow:hidden}
+.bk-fig img{display:block;border-radius:5pt;object-fit:cover}
+.bk-fail{display:flex;align-items:center;justify-content:center;background:#F2F2F2;border:1px solid #C8C8C8;border-radius:5pt;color:#777;font-size:9pt;text-align:center}
 .bk-fig figcaption{font-size:9.5pt;line-height:14pt;color:#555;margin-top:2pt;white-space:nowrap;height:14pt}
 .bk-none{background:#F2F2F2;border-radius:6pt;padding:12pt;text-align:center;color:#555}
 .bk-miss{font-size:9.5pt;color:#5C5C5C;margin-top:6pt;text-align:center}

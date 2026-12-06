@@ -448,9 +448,10 @@ export function my(st) {
   const days = r.days.filter((d) => !sameAsNext(d) && !inToday(d));
   const rows = days.length ? days.map(dayRow).join('') : `<p class="none">${r.days.length ? 'ไม่มีวันเวรอื่นในเดือนนี้' : 'เดือนนี้ไม่มีวันเวร'}</p>`;
   const headLink = r.canHead ? `<button class="link" data-act="toHead">${esc(r.headLinkLabel || 'เปิดใบเช็คหัวหน้าเวร')}</button>` : '';
+  const bookLink = r.canBook ? '<button class="link" data-act="toBook">พิมพ์เล่มรายงานประจำเดือน</button>' : '';
   const tryLink = r.canTry ? `<button class="link" data-act="toTry">${esc(r.tryLinkLabel || 'เปิดใบเช็คทดลอง')}</button>` : '';
   const nameChange = r.canSelfChange ? '<button class="sublink" data-act="pickChange">เลือกชื่อผิด? เปลี่ยนชื่อ</button>' : '';
-  return `<div class="myd">${header}<div class="mybody">${top}<div class="grp list"><div class="sub">รายการเวร</div>${rows}</div>${tryLink}${headLink}${nameChange}</div></div>`;
+  return `<div class="myd">${header}<div class="mybody">${top}<div class="grp list"><div class="sub">รายการเวร</div>${rows}</div>${tryLink}${bookLink}${headLink}${nameChange}</div></div>`;
 }
 
 export { renderTeam as team } from './team.js';
