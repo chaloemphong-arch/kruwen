@@ -119,7 +119,7 @@ export function mockCall(scenario, action, payload = {}) {
   switch (action) {
     case 'config':
       return withKind('config', { school_name: 'โรงเรียนอุบลรัตน์พิทยาคม', report_categories: CATEGORIES.slice(),
-        liff_id: '', fallback_local_mode: false, name_add_kru: true, use_gps: false, head_word: 'หัวหน้าเวร', serverTime: SERVER_TIME });
+        liff_id: '', fallback_local_mode: false, name_add_kru: true, use_gps: false, head_word: 'หัวหน้าเวร', book_enabled: false, serverTime: SERVER_TIME });
     case 'scan':
       if ((scenario === 'first') && bound[scenario]) return withKind('checked_in', checkinData());
       return scanResult(scenario);
