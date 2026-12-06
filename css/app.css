@@ -321,3 +321,7 @@ textarea{width:100%;min-height:90px;border:1px solid var(--line);border-radius:1
 .ap>.scroll>.err{margin:0 12px 10px}
 .ap .repphoto .small{padding:0 0 8px}
 .nw{white-space:nowrap}
+/* ข้อความเก็บข้อมูลในหน้ายืนยันชื่อ: กลางการ์ด ระยะบน-ล่างเท่ากัน */
+.ap .pdn{padding:16px 14px 12px;display:grid;justify-items:center;gap:6px;text-align:center}
+.ap .pdn p{font-size:16px;line-height:1.6;color:#374151}
+.ap .pdn .inlink{padding:0 4px;min-height:32px;color:#111111;font-weight:600;text-decoration:underline}

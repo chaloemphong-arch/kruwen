@@ -92,8 +92,8 @@ const nw = (...parts) => parts.map((x) => `<span class="nw">${x}</span>`).join('
 export function confirm(st) {
   const note = st.mode === 'rename' ? '<p class="gp">รายการลงเวรวันนี้จะย้ายไปชื่อนี้</p>'
     : st.mode === 'change' ? ''
-      : `<p class="gp">${nw('ระบบเก็บชื่อ', 'เวลาลงเวร', 'บัญชี LINE', 'และรูปที่ถ่าย', 'เพื่อทำรายงานเวรเท่านั้น')}</p>
-  <p class="gp">${nw('เก็บ 1 ปีการศึกษา')} · <button class="inlink" data-act="pdpa">อ่านทั้งหมด</button></p>`;
+      : `<div class="pdn"><p>${nw('ระบบเก็บชื่อ เวลาลงเวร บัญชี LINE')}<br>${nw('และรูปที่ถ่าย')} ${nw('เพื่อทำรายงานเวรเท่านั้น')}</p>
+  <button class="inlink" data-act="pdpa">อ่านทั้งหมด</button></div>`;
   return `<div class="ap"><div class="scroll"><header class="ahd nhd"><div class="ring info">${ICON.users}</div><p class="ns">ยืนยันชื่อ</p><p class="cn bal">${esc(kru(st.teacher.name))}</p></header>
   ${note ? `<div class="grp">${note}</div>` : ''}</div>
   ${dock('<button class="btn pri" data-act="confirmYes">ใช่ นี่คือฉัน</button><button class="btn sec" data-act="backPick">ไม่ใช่ เลือกใหม่</button>')}</div>`;
