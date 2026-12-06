@@ -1,0 +1,75 @@
+/* เล่มรายงานเวรประจำเดือน (หน้าพิมพ์ A4) · ดำ ขาว เทา เท่านั้น
+   ตัวเลขจากแบบร่าง 595px = กว้าง A4 → 1px ของแบบร่าง = 1pt */
+@page { size: A4; margin: 0; }
+
+html:has(.bk) body{background:#999}
+html:has(.bk) .app{max-width:none;min-height:0;background:none;display:block}
+
+.bk{font-family:"Sarabun",sans-serif;color:#111;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.bk *{box-sizing:border-box}
+.bk-bar{position:sticky;top:0;z-index:5;background:white;border-bottom:1px solid #C8C8C8;padding:10px 16px;font-size:15px;color:#111}
+
+.bk-page{width:210mm;height:297mm;overflow:hidden;break-after:page;display:flex;flex-direction:column;
+  background:white;margin:16px auto;box-shadow:0 2px 12px rgba(0,0,0,.18)}
+.bk-in{flex:1;min-height:0;display:flex;flex-direction:column;font-size:11pt;line-height:1.5;padding:40pt 46pt 32pt}
+.bk-in.bk-sum-pg{padding:34pt 36pt 26pt}
+
+/* หัวเอกสาร: กล่องเทากลางหน้า */
+.bk-ttl{display:block;width:max-content;max-width:100%;margin:0 auto 6pt;background:#EDEDED;border-radius:6pt;padding:3pt 24pt;font-size:17pt;font-weight:700;text-align:center}
+.bk-sum-pg .bk-ttl{padding:3pt 22pt;font-size:16pt}
+.bk-h1{text-align:center;font-weight:700;font-size:12.5pt;margin:0}
+.bk-sum-pg .bk-h1{font-size:12pt}
+.bk-h2{text-align:center;font-weight:500;font-size:11.5pt;margin:0;color:#111}
+.bk-sum-pg .bk-h2{font-size:11pt}
+.bk-date{margin:10pt 0 0;font-weight:600}
+.bk-tag{font-size:9.5pt;font-weight:600;color:#555;border:1px solid #999;border-radius:999px;padding:0 8pt;margin-left:8pt}
+
+/* หัวข้อ: แถบเทาสั้นเท่าคำ ขีดดำซ้าย */
+.bk-sech{flex:none}
+.bk-sec{display:inline-block;background:#EDEDED;border-left:5pt solid #111;font-weight:700;padding:1pt 14pt 1pt 10pt;margin:12pt 0 6pt;border-radius:0 4pt 4pt 0}
+.bk-sum-pg .bk-sec{margin:8pt 0 6pt}
+
+/* ข้อมูลผู้รายงาน */
+.bk-kv{display:grid;grid-template-columns:105pt 1fr;gap:2pt 8pt;padding-left:10pt;flex:none}
+.bk-kv>b{font-weight:600;text-align:right}
+.bk-grp{display:grid;grid-template-columns:1fr 1fr;gap:4pt 14pt;font-size:10.5pt}
+.bk-p{font-weight:600}
+.bk-lv{color:#777}
+.bk-body{padding-left:10pt;flex:none}
+.bk-list{margin:0;padding-left:18pt}
+
+/* ภาพถ่าย */
+.bk-pharea{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center}
+.bk-photos{display:flex;flex-direction:column;align-items:center;gap:8pt}
+.bk-prow{display:flex;justify-content:center;gap:8pt;align-items:flex-start}
+.bk-fig{margin:0;display:flex;flex-direction:column;align-items:center}
+.bk-fig img{display:block;border-radius:5pt}
+.bk-fig figcaption{font-size:9.5pt;line-height:14pt;color:#555;margin-top:2pt;white-space:nowrap;height:14pt}
+.bk-none{background:#F2F2F2;border-radius:6pt;padding:12pt;text-align:center;color:#555}
+.bk-miss{font-size:9.5pt;color:#5C5C5C;margin-top:6pt;text-align:center}
+.bk-note{background:#F2F2F2;border-radius:6pt;padding:10pt 14pt;font-size:10.5pt;line-height:1.65}
+
+/* ตารางสรุป */
+.bk-t{border-collapse:collapse;width:100%;font-size:9pt;line-height:1.35}
+.bk-t th,.bk-t td{border:1px solid #C8C8C8;padding:2pt 3pt;text-align:center;white-space:nowrap}
+.bk-t th{background:#EDEDED;font-weight:600}
+.bk-t th.bk-pt{font-size:8.5pt;line-height:1.2;white-space:normal}
+.bk-rep{text-align:left;white-space:nowrap}
+.bk-t td.bk-rep{text-align:left}
+.bk-t td.bk-zero{font-weight:700;background:#E2E2E2}
+.bk-t tr.bk-hol td{background:#F4F4F4;color:#777}
+.bk-t tr.bk-hol td+td{text-align:left}
+.bk-t tr.bk-sum td{font-weight:700;background:#EDEDED}
+.bk-fn{font-size:8.5pt;color:#555;margin-top:5pt;line-height:1.5}
+.bk-more{font-size:9pt;color:#555;margin-top:6pt;text-align:right}
+.bk-sign{display:grid;gap:14pt;margin-top:16pt;text-align:center;font-size:10pt;line-height:1.85}
+
+.bk-foot{margin-top:auto;padding-top:6pt;display:flex;justify-content:space-between;font-size:8.5pt;color:#999;flex:none}
+.bk-day-pg .bk-foot{padding-top:8pt;font-size:9pt}
+
+@media print{
+  html:has(.bk) body{background:none}
+  html:has(.bk) body>:not(:has(.bk)):not(.bk){display:none!important}
+  .bk-bar{display:none!important}
+  .bk-page{margin:0;box-shadow:none}
+}
