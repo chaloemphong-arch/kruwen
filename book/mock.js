@@ -26,6 +26,20 @@ const REPORTERS = [
   { name: 'นางสาวพิมพ์ชนก ดอกแก้ว', position: 'เลขานุการคณะกรรมการสภานักเรียน' }
 ];
 
+// วันทดสอบความแน่น: 15 คน 5 กลุ่ม · 5 รายงานยาวสองบรรทัด · 5 รูปผสมแนวตั้งแนวนอน
+function stressDay(d, n) {
+  const names = PEOPLE.concat(['นายปรเมศวร์ วงศ์วิเศษสกุล', 'นางสาวอรณิชา รัตนวรรณกุลชัย', 'นายศุภกิตติ์ เจริญสุขสวัสดิ์', 'นางสาวชุติมณฑน์ พิพัฒน์ผล']);
+  const labels = ['ประตู 1', 'ประตู 2', 'ตรวจอาคาร', 'ประตู 1 (เย็น)', 'โรงอาหาร'];
+  const keys = ['เช้า|P1', 'เช้า|P2', 'เช้า|P3', 'เย็น|P1', 'เย็น|P4'];
+  d.day.groups = labels.map((label, g) => ({ key: keys[g], label, members: [0, 1, 2].map((k) => ({ name: names[(g * 3 + k) % names.length], leave: false })) }));
+  const filler = ' ซึ่งต้องแจ้งงานอาคารสถานที่ให้เร่งซ่อมแซมและตรวจสอบความเรียบร้อยอีกครั้งในช่วงเช้าของวันถัดไป';
+  d.day.reports = labels.map((label, g) => '(' + label + ') สถานที่ชำรุด — พบจุดที่ต้องปรับปรุงบริเวณใกล้' + label + filler);
+  d.day.photos = ['P', 'L', 'P', 'L', 'P'].map((c, i) => ({ checkinId: c + n + pad(i), label: labels[i] }));
+  d.day.missingPhotos = [];
+  COLS.forEach((c) => { d.cells[c.key] = { came: 3, need: 3 }; });
+  d.leave = 0;
+}
+
 const pad = (n) => (n < 10 ? '0' : '') + n;
 const parts = (date) => date.split('-').map(Number);
 const weekday = (date) => { const [y, m, d] = parts(date); return new Date(Date.UTC(y, m - 1, d)).getUTCDay(); };
@@ -89,7 +103,8 @@ function plan(month) {
       '2026-12-14': { shapes: ['', '', '', ''], leave: 10 },
       '2026-12-15': { shapes: ['L', 'L', 'L', ''] },
       '2026-12-16': { shapes: ['P', 'P', '', ''], reports: ['(ประตู 1) อื่น ๆ — ผู้ปกครองจอดรถขวางทางเข้า'] },
-      '2026-12-17': { shapes: ['L', 'P', 'L', 'P'], zero: 3 }
+      '2026-12-17': { shapes: ['L', 'P', 'L', 'P'], zero: 3 },
+      '2026-12-18': { stress: true }
     }
   };
 }
@@ -109,6 +124,7 @@ export function mockBook(month) {
       return;
     }
     const d = liveDay(date, n, o);
+    if (o.stress) stressDay(d, n);
     rows.push({ date, short: short(date), trial: !!o.trial, holiday: null, reporter: d.day.reporter.name, cells: d.cells, leave: d.leave });
     days.push(d.day);
     totals.days++;

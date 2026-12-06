@@ -83,11 +83,13 @@ async function mount(book) {
   const worker = async () => {
     while (next < figs.length) {
       const f = figs[next++];
-      await loadPhoto(f);
-      settled(f);
+      try { await loadPhoto(f); } catch (e) { /* รูปนี้พัง: ข้ามไป */ }
+      try { settled(f); } catch (e) { S.done = Math.max(S.done, 0); }
+      if (S.done >= S.total) $bk('print').disabled = false;
     }
   };
   await Promise.all(Array.from({ length: Math.min(PARALLEL, figs.length) }, worker));
+  $bk('print').disabled = false;
 }
 
 async function loadPhoto(fig) {

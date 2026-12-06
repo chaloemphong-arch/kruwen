@@ -1,6 +1,6 @@
 /* เล่มรายงานเวรประจำเดือน (หน้าพิมพ์ A4) · ดำ ขาว เทา เท่านั้น
    ตัวเลขจากแบบร่าง 595px = กว้าง A4 → 1px ของแบบร่าง = 1pt */
-@page { size: A4; margin: 0; }
+@page bk { size: A4; margin: 0; }
 
 html:has(.bk) body{background:#999}
 html:has(.bk) .app{max-width:none;min-height:0;background:none;display:block}
@@ -15,8 +15,10 @@ html:has(.bk) .app{max-width:none;min-height:0;background:none;display:block}
 .bk-stat,.bk-at{color:#555}
 .bk-hint{max-width:210mm;margin:6px auto 0;font-size:13px;color:#777}
 
-.bk-page{width:210mm;height:297mm;overflow:hidden;break-after:page;display:flex;flex-direction:column;
+.bk-page{page:bk;width:210mm;height:297mm;overflow:hidden;break-after:page;display:flex;flex-direction:column;
   background:white;margin:16px auto;box-shadow:0 2px 12px rgba(0,0,0,.18)}
+.bk-page:last-child{break-after:auto}
+@media print{.bk-page{height:296.8mm}}
 .bk-in{flex:1;min-height:0;display:flex;flex-direction:column;font-size:11pt;line-height:1.5;padding:40pt 46pt 32pt}
 .bk-in.bk-sum-pg{padding:34pt 36pt 26pt}
 
@@ -52,7 +54,7 @@ html:has(.bk) .app{max-width:none;min-height:0;background:none;display:block}
 .bk-photos.bk-wait{height:0;overflow:hidden}
 .bk-fig img{display:block;border-radius:5pt;object-fit:cover}
 .bk-fail{display:flex;align-items:center;justify-content:center;background:#F2F2F2;border:1px solid #C8C8C8;border-radius:5pt;color:#777;font-size:9pt;text-align:center}
-.bk-fig figcaption{font-size:9.5pt;line-height:14pt;color:#555;margin-top:2pt;white-space:nowrap;height:14pt}
+.bk-fig figcaption{font-size:9.5pt;line-height:11pt;color:#555;margin-top:2pt;white-space:normal;text-align:center;max-width:100%;overflow-wrap:anywhere;min-height:14pt}
 .bk-none{background:#F2F2F2;border-radius:6pt;padding:12pt;text-align:center;color:#555}
 .bk-miss{font-size:9.5pt;color:#5C5C5C;margin-top:6pt;text-align:center}
 .bk-note{background:#F2F2F2;border-radius:6pt;padding:10pt 14pt;font-size:10.5pt;line-height:1.65}
