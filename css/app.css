@@ -320,3 +320,4 @@ textarea{width:100%;min-height:90px;border:1px solid var(--line);border-radius:1
 .ap .repphoto{border:0;border-radius:0;padding:12px 14px}
 .ap>.scroll>.err{margin:0 12px 10px}
 .ap .repphoto .small{padding:0 0 8px}
+.nw{white-space:nowrap}

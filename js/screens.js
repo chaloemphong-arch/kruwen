@@ -86,18 +86,22 @@ export function pick(st) {
     changing ? dock('<button class="btn sec" data-act="cancelPick">ยกเลิก</button>') : '');
 }
 
+// ข้อความไทยยาว: ตัดบรรทัดได้เฉพาะระหว่างวลี ไม่ให้คำขาดกลาง (เช่น "รูปที่ / ถ่าย")
+const nw = (...parts) => parts.map((x) => `<span class="nw">${x}</span>`).join(' ');
+
 export function confirm(st) {
-  const note = st.mode === 'rename' ? 'รายการลงเวรวันนี้จะย้ายไปชื่อนี้'
+  const note = st.mode === 'rename' ? '<p class="gp">รายการลงเวรวันนี้จะย้ายไปชื่อนี้</p>'
     : st.mode === 'change' ? ''
-      : 'ระบบเก็บชื่อ เวลาลงเวร บัญชี LINE และรูปที่ถ่าย เพื่อทำรายงานเวรเท่านั้น เก็บ 1 ปีการศึกษา <button class="inlink" data-act="pdpa">อ่านทั้งหมด</button>';
+      : `<p class="gp">${nw('ระบบเก็บชื่อ', 'เวลาลงเวร', 'บัญชี LINE', 'และรูปที่ถ่าย', 'เพื่อทำรายงานเวรเท่านั้น')}</p>
+  <p class="gp">${nw('เก็บ 1 ปีการศึกษา')} · <button class="inlink" data-act="pdpa">อ่านทั้งหมด</button></p>`;
   return `<div class="ap"><div class="scroll"><header class="ahd nhd"><div class="ring info">${ICON.users}</div><p class="ns">ยืนยันชื่อ</p><p class="cn bal">${esc(kru(st.teacher.name))}</p></header>
-  ${note ? `<div class="grp"><p class="gp">${note}</p></div>` : ''}</div>
+  ${note ? `<div class="grp">${note}</div>` : ''}</div>
   ${dock('<button class="btn pri" data-act="confirmYes">ใช่ นี่คือฉัน</button><button class="btn sec" data-act="backPick">ไม่ใช่ เลือกใหม่</button>')}</div>`;
 }
 
 export function pdpa() {
-  return apPage('ข้อมูลที่ระบบเก็บ', `<div class="grp"><p class="gp">ระบบเก็บชื่อ เวลาลงเวร รหัสผู้ใช้ LINE พิกัด (ถ้าอนุญาต) และรูปที่ถ่าย (รูปอาจมีหน้าครูหรือนักเรียน) เพื่อทำรายงานเวรเท่านั้น</p>
-  <p class="gp">ระบบอ่านแชท ดูรายชื่อเพื่อน หรือส่งข้อความหาคุณไม่ได้</p><p class="gp strong">เก็บ 1 ปีการศึกษา</p></div>`,
+  return apPage('ข้อมูลที่ระบบเก็บ', `<div class="grp"><p class="gp">${nw('ระบบเก็บชื่อ', 'เวลาลงเวร', 'รหัสผู้ใช้ LINE', 'พิกัด (ถ้าอนุญาต)', 'และรูปที่ถ่าย', '(รูปอาจมีหน้าครูหรือนักเรียน)', 'เพื่อทำรายงานเวรเท่านั้น')}</p>
+  <p class="gp">${nw('ระบบอ่านแชท', 'ดูรายชื่อเพื่อน', 'หรือส่งข้อความหาคุณไม่ได้')}</p><p class="gp strong">${nw('เก็บ 1 ปีการศึกษา')}</p></div>`,
     dock('<button class="btn sec" data-act="pdpaBack">กลับ</button>'));
 }
 
