@@ -289,3 +289,34 @@ textarea{width:100%;min-height:90px;border:1px solid var(--line);border-radius:1
 .ap .mhd .ml{font-size:17px;font-weight:600;color:#111111}
 .ap .mhd .ml.sm{font-size:16px;font-weight:500;color:var(--muted)}
 .ap .sublink{margin-top:6px}
+
+/* 6 ธ.ค. 2569: หน้าที่ยังเป็นแบบเก่าเปลี่ยนมาใช้หน้าตาเดียวกัน (เลือกชื่อ · ยืนยันชื่อ · มาแทน · ข้อความกลางจอ · รายงานเหตุการณ์) */
+.ap .nhd{padding:24px 18px 20px;display:grid;justify-items:center;gap:4px}
+.ap .nhd .ring{width:64px;height:64px;margin:0 0 8px;border:0}
+.ap .nhd .ring svg{width:32px;height:32px}
+.ap .nhd .ring.ok{background:#DDF1E5;color:var(--ok)}
+.ap .nhd .ring.info{background:#E8ECF2;color:#111111}
+.ap .nhd .ring.warn{background:#FEF3C7;color:#92400E}
+.ap .nhd .ring.err{background:var(--miss-bg);color:var(--miss)}
+.ap .nhd .ring.leave{background:var(--leave-bg);color:var(--leave)}
+.ap .nhd .nt{font-size:22px;font-weight:700;color:#111111;line-height:1.35}
+.ap .nhd .bal{max-width:340px}
+.ap .nhd .nl{font-size:19px;font-weight:600;color:#111111;line-height:1.4;overflow-wrap:anywhere}
+.ap .nhd .nl.ok{color:var(--ok)}.ap .nhd .nl.miss{color:var(--miss)}.ap .nhd .nl.leavec{color:var(--leave)}
+.ap .nhd .ns{font-size:16px;color:var(--muted);line-height:1.5}
+.ap .nhd .cn{font-size:30px;font-weight:700;color:#111111;line-height:1.3;overflow-wrap:anywhere}
+.ap .gp{padding:12px 14px;font-size:17px;line-height:1.6;color:#111111}
+.ap .gp+.gp{padding-top:0}
+.ap .gp .inlink{padding:0 2px;color:#111111;text-decoration:underline;font-weight:600}
+.ap .sbox{padding:12px 14px}
+.ap .search{background:#fff}
+.ap #qres:empty{display:none}
+.ap #qres{border-top:1px solid var(--line)}
+.ap .qmsg{padding:12px 14px;font-size:16px;color:var(--muted)}
+.ap .qmsg.bad{color:var(--miss)}
+.ap .chips2{padding:12px 14px}
+.ap .chip[aria-pressed="true"]{background:#E8ECF2;border:2px solid #111111;color:#111111}
+.ap .repnote{background:#fff}
+.ap .repphoto{border:0;border-radius:0;padding:12px 14px}
+.ap>.scroll>.err{margin:0 12px 10px}
+.ap .repphoto .small{padding:0 0 8px}

@@ -41,71 +41,70 @@ const ICON = {
   flip: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9a8 8 0 0114-3l2 2M20 4v4h-4M20 15a8 8 0 01-14 3l-2-2M4 20v-4h4"/></svg>'
 };
 
-const myLink = '<button class="link" data-act="my">ดูเวรปฏิบัติหน้าที่ประจำวัน</button>';
 const dock = (inner) => `<div class="dock">${inner}</div>`;
 const who = (name) => (kruFirst(name) ? kruFirst(name) + ' ' : 'มีคน');
-const NOT_RECORDED = '<p class="small muted">ยังไม่ได้บันทึกการลงเวร</p>';
+const NOT_RECORDED = '<p class="ns">ยังไม่ได้บันทึกการลงเวร</p>';
 // หน้าข้อความกลางจอ: วงกลมไอคอน + หัวเรื่อง + บรรทัดข้อความ; foot เป็นลิงก์ (อยู่ใน .pad) หรือ dock (อยู่นอก .pad)
 // title ถูก esc ในนี้; lines/foot เป็น HTML ที่ผู้เรียกประกอบและ esc ข้อมูลเองแล้ว
-function notice({ ring, icon, title, lines, foot }) {
+// หน้าตาเดียวกับหน้าหลังสแกน (6 ธ.ค.): พื้นเทา หัวขาว วงไอคอน + ข้อความ · การ์ดต่อท้าย · ปุ่มใน dock
+// cards = การ์ดใต้หัว (HTML) · foot = dock (อยู่นอกส่วนเลื่อน) หรือการ์ดอื่น (ต่อท้าย cards)
+function notice({ ring, icon, title, lines, cards, foot }) {
   const f = foot || '';
   const inDock = f.startsWith('<div class="dock"');
-  return `<div class="pad"><div class="mid"><div class="ring ${ring}">${icon}</div><p class="big bal">${esc(title)}</p>${lines || ''}</div>${inDock ? '' : f}</div>${inDock ? f : ''}`;
+  return `<div class="ap"><div class="scroll"><header class="ahd nhd"><div class="ring ${ring}">${icon}</div><p class="nt bal">${esc(title)}</p>${lines || ''}</header>${cards || ''}${inDock ? '' : f}</div>${inDock ? f : ''}</div>`;
 }
+// หน้าแบบหัวเรื่อง + การ์ด (เลือกชื่อ / ข้อมูลที่ระบบเก็บ / รายงานเหตุการณ์)
+const apPage = (title, body, foot, sub) => `<div class="ap"><div class="scroll"><header class="ahd"><p class="ttl">${title}</p>${sub || ''}</header>${body}</div>${foot || ''}</div>`;
 
 export function loading(st = {}) {
   return `<div class="pad"><div class="mid"><div class="spin"></div><p class="loadtxt">${esc(st.title || 'กำลังโหลด')}</p></div></div>`;
 }
 
 export function welcome(st = {}) {
-  return `<div class="pad"><div class="mid"><div class="ring info">${ICON.users}</div>
-  <p class="h1 wel">ยินดีต้อนรับ</p>${st.school ? `<p class="lead muted">${esc(st.school)}</p>` : ''}</div></div>
-  ${dock('<button class="btn pri" data-act="pickFromMy">เลือกชื่อของฉัน</button>')}`;
+  return notice({ ring: 'info', icon: ICON.users, title: 'ยินดีต้อนรับ', lines: st.school ? `<p class="ns">${esc(st.school)}</p>` : '',
+    foot: dock('<button class="btn pri" data-act="pickFromMy">เลือกชื่อของฉัน</button>') });
 }
 
 export function searchResults(st = {}) {
   const q = String(st.query || '').trim();
   if (!q) return '';
-  if (st.error) return `<p class="small err">${esc(st.error)}</p>`;
-  if (!st.results) return '<p class="small muted">กำลังค้นหา…</p>';
-  if (!st.results.length) return '<p class="small muted">ไม่พบชื่อนี้ แจ้งแอดมิน</p>';
-  return st.results.map((t) => `<button class="namebtn" data-act="pickName" data-id="${esc(t.teacher_id)}" data-name="${esc(t.name)}">${esc(kru(t.name))}</button>`).join('');
+  if (st.error) return `<p class="qmsg bad">${esc(st.error)}</p>`;
+  if (!st.results) return '<p class="qmsg">กำลังค้นหา…</p>';
+  if (!st.results.length) return '<p class="qmsg">ไม่พบชื่อนี้ แจ้งแอดมิน</p>';
+  return st.results.map(nameRow).join('');
 }
 
 // mode: 'scan' (สแกนครั้งแรก) | 'my' (จากเวรของฉัน) | 'rename' (หลังลงเวร) | 'change' (เปลี่ยนชื่อก่อนลงเวรครั้งแรก)
 export function pick(st) {
   const mode = st.mode, changing = mode === 'rename' || mode === 'change';
   const cands = mode === 'scan' ? (st.candidates || []) : [];
-  const sug = cands.length ? `<p class="small strong brand">ครูที่มีเวรจุดนี้ตอนนี้</p>
-    ${cands.map((t) => `<button class="btn sug" data-act="pickName" data-id="${esc(t.teacher_id)}" data-name="${esc(t.name)}">${esc(kru(t.name))}</button>`).join('')}` : '';
-  return `<div class="pad top"><p class="h1">${changing ? 'เปลี่ยนชื่อ' : 'เลือกชื่อของคุณ'}</p>${sug}
-  <label class="small muted" for="q">${cands.length ? 'ไม่ใช่? ค้นหาชื่อหรือนามสกุล' : 'ค้นหาชื่อหรือนามสกุล'}</label>
-  <input class="search" id="q" placeholder="เช่น สมชาย หรือ ใจดี" value="${esc(st.query)}" autocomplete="off">
-  <div id="qres">${searchResults(st)}</div><div class="fill"></div>
-  ${changing ? '' : '<button class="sublink" data-act="pdpa">ข้อมูลที่ระบบเก็บ</button>'}</div>
-  ${changing ? dock('<button class="btn" data-act="cancelPick">ยกเลิก</button>') : ''}`;
+  const sug = cands.length ? `<div class="grp"><div class="sub">ครูที่มีเวรจุดนี้ตอนนี้</div>${cands.map(nameRow).join('')}</div>` : '';
+  const search = `<div class="grp"><label class="sub" for="q">${cands.length ? 'ไม่ใช่? ค้นหาชื่อหรือนามสกุล' : 'ค้นหาชื่อหรือนามสกุล'}</label>
+  <div class="sbox"><input class="search" id="q" placeholder="เช่น สมชาย หรือ ใจดี" value="${esc(st.query)}" autocomplete="off"></div>
+  <div id="qres">${searchResults(st)}</div></div>`;
+  return apPage(changing ? 'เปลี่ยนชื่อ' : 'เลือกชื่อของคุณ', sug + search + (changing ? '' : '<button class="sublink" data-act="pdpa">ข้อมูลที่ระบบเก็บ</button>'),
+    changing ? dock('<button class="btn sec" data-act="cancelPick">ยกเลิก</button>') : '');
 }
 
 export function confirm(st) {
   const note = st.mode === 'rename' ? 'รายการลงเวรวันนี้จะย้ายไปชื่อนี้'
     : st.mode === 'change' ? ''
       : 'ระบบเก็บชื่อ เวลาลงเวร บัญชี LINE และรูปที่ถ่าย เพื่อทำรายงานเวรเท่านั้น เก็บ 1 ปีการศึกษา <button class="inlink" data-act="pdpa">อ่านทั้งหมด</button>';
-  return `<div class="pad"><div class="mid"><p class="lead muted">ยืนยันชื่อ</p><p class="confname bal">${esc(kru(st.teacher.name))}</p></div></div>
-  ${dock(`${note ? `<p class="small muted center">${note}</p>` : ''}<button class="btn pri" data-act="confirmYes">ใช่ นี่คือฉัน</button><button class="btn" data-act="backPick">ไม่ใช่ เลือกใหม่</button>`)}`;
+  return `<div class="ap"><div class="scroll"><header class="ahd nhd"><div class="ring info">${ICON.users}</div><p class="ns">ยืนยันชื่อ</p><p class="cn bal">${esc(kru(st.teacher.name))}</p></header>
+  ${note ? `<div class="grp"><p class="gp">${note}</p></div>` : ''}</div>
+  ${dock('<button class="btn pri" data-act="confirmYes">ใช่ นี่คือฉัน</button><button class="btn sec" data-act="backPick">ไม่ใช่ เลือกใหม่</button>')}</div>`;
 }
 
 export function pdpa() {
-  return `<div class="pad top"><p class="h1">ข้อมูลที่ระบบเก็บ</p>
-  <p class="lead pdpatext">ระบบเก็บชื่อ เวลาลงเวร รหัสผู้ใช้ LINE พิกัด (ถ้าอนุญาต) และรูปที่ถ่าย (รูปอาจมีหน้าครูหรือนักเรียน) เพื่อทำรายงานเวรเท่านั้น</p>
-  <p class="lead pdpatext">ระบบอ่านแชท ดูรายชื่อเพื่อน หรือส่งข้อความหาคุณไม่ได้</p>
-  <p class="lead pdpatext strong">เก็บ 1 ปีการศึกษา</p><div class="fill"></div></div>
-  ${dock('<button class="btn" data-act="pdpaBack">กลับ</button>')}`;
+  return apPage('ข้อมูลที่ระบบเก็บ', `<div class="grp"><p class="gp">ระบบเก็บชื่อ เวลาลงเวร รหัสผู้ใช้ LINE พิกัด (ถ้าอนุญาต) และรูปที่ถ่าย (รูปอาจมีหน้าครูหรือนักเรียน) เพื่อทำรายงานเวรเท่านั้น</p>
+  <p class="gp">ระบบอ่านแชท ดูรายชื่อเพื่อน หรือส่งข้อความหาคุณไม่ได้</p><p class="gp strong">เก็บ 1 ปีการศึกษา</p></div>`,
+    dock('<button class="btn sec" data-act="pdpaBack">กลับ</button>'));
 }
 
 export function taken(st) {
-  return `<div class="pad"><div class="mid"><div class="ring warn">${ICON.lock}</div>
-  <p class="big bal">ชื่อนี้ผูกกับ LINE อื่นแล้ว</p><p class="confsub">${esc(kru(st.name))}</p><p class="lead">ถ้านี่คือชื่อของคุณ ให้แจ้งแอดมิน</p></div></div>
-  ${dock('<button class="btn pri" data-act="backPick">เลือกชื่ออื่น</button>')}`;
+  return notice({ ring: 'warn', icon: ICON.lock, title: 'ชื่อนี้ผูกกับ LINE อื่นแล้ว',
+    lines: `<p class="nl">${esc(kru(st.name))}</p><p class="ns">ถ้านี่คือชื่อของคุณ ให้แจ้งแอดมิน</p>`,
+    foot: dock('<button class="btn pri" data-act="backPick">เลือกชื่ออื่น</button>') });
 }
 
 // แสดงคำว่า "สาย" ให้ครูเห็นหรือไม่ (ผู้ใช้ 17 พ.ย. 2569: ตอนนี้แสดงแค่เวลา ระบบยังบันทึกสายเหมือนเดิม เปิดใหม่ได้ที่นี่ที่เดียว)
@@ -138,6 +137,9 @@ const signedCard = (st) => {
   if (!signed.length) return '';
   return `<div class="grp"><div class="sub">ลงเวลาให้แล้ว<span class="cnt">${signed.length} คน</span></div>${signed.map(miniRow).join('')}${skipped.length ? `<p class="skip">${esc(skipped.map(kru).join(', '))} เช็คแล้ว ไม่ได้ลงซ้ำ</p>` : ''}</div>`;
 };
+// แถวชื่อครูที่กดเลือกได้ (หน้าเลือกชื่อ)
+const nameRow = (t) => `<button class="rowbtn" data-act="pickName" data-id="${esc(t.teacher_id)}" data-name="${esc(t.name)}"><span>${esc(kru(t.name))}</span><span class="chev">›</span></button>`;
+const myNav = () => `<div class="grp">${rowB('my', ICON2.cal, 'ดูเวรปฏิบัติหน้าที่ประจำวัน')}</div>`;
 const renameLink = (st) => (st.canRename ? '<button class="sublink" data-act="rename">เลือกชื่อผิด? เปลี่ยนชื่อ</button>' : '');
 
 // แผ่นล่าง: sheet = {kind:'pick'|'confirm', ...} | null
@@ -201,9 +203,8 @@ export function scanCam(st) {
   const c = st.c;
   const done = `ลงเวลาปฏิบัติหน้าที่แล้ว ${esc(c.time)}${lateMark(c.late, ' (สาย)')}`;
   if (st.mode === 'ask') {
-    return `<div class="pad"><div class="mid"><div class="ring info">${ICON.cam}</div>
-    <p class="big bal">วันนี้ขอรูปจุดเวร 1 รูป</p><p class="ok lead">${done}</p></div></div>
-    ${dock(`<button class="btn pri" data-act="camScan">ถ่ายรูปจุดเวร</button><button class="sublink" data-act="skipPhoto">ไม่สะดวกตอนนี้</button>`)}`;
+    return notice({ ring: 'info', icon: ICON.cam, title: 'วันนี้ขอรูปจุดเวร 1 รูป', lines: `<p class="nl ok">${done}</p>`,
+      foot: dock('<button class="btn pri" data-act="camScan">ถ่ายรูปจุดเวร</button><button class="txt" data-act="skipPhoto">ไม่สะดวกตอนนี้</button>') });
   }
   return `<div class="camv"><div class="camstrip"><p class="camok">${done}</p><p class="camplace bal">${esc(placeFull(c.duty))}</p></div>${viewfinder('ถ่ายจุดเวร')}
   ${camBar('<button class="l" data-act="skipPhoto">ข้ามไปก่อน</button>')}</div>`;
@@ -233,7 +234,7 @@ export function preview(st) {
 export function proxied(st) {
   const r = st.r;
   return notice({ ring: 'ok', icon: ICON.checkBig, title: `${who(r.by && r.by.name)}ลงชื่อให้คุณแล้ว`,
-    lines: `<p class="lead num">${esc(r.time)}</p><p class="lead strong ok">นับว่ามาแล้ว</p><p class="small muted">ไม่ต้องทำอะไรเพิ่ม</p>`,
+    lines: `<p class="nl num">${esc(r.time)}</p><p class="nl ok">นับว่ามาแล้ว</p><p class="ns">ไม่ต้องทำอะไรเพิ่ม</p>`,
     foot: dock('<button class="btn pri" data-act="toMenu">ไปที่เมนู</button>') });
 }
 
@@ -241,35 +242,37 @@ export function proxied(st) {
 export function covered(st) {
   const r = st.r;
   return notice({ ring: 'info', icon: ICON.swap, title: `${who(r.byName)}ลงเวรแทนคุณแล้ว`,
-    lines: `<p class="lead num">${esc(r.time)}</p><p class="lead">วันนี้คุณไม่ต้องลงเวรที่จุดนี้</p><p class="small muted">ถ้าไม่ได้ตกลงกันไว้ แจ้ง${esc(headWord())}</p>`,
-    foot: myLink });
+    lines: `<p class="nl num">${esc(r.time)}</p><p class="ns">วันนี้คุณไม่ต้องลงเวรที่จุดนี้</p><p class="ns">ถ้าไม่ได้ตกลงกันไว้ แจ้ง${esc(headWord())}</p>`,
+    foot: myNav() });
 }
 
 // st: {r (on_leave)}
 export function onLeave() {
-  return notice({ ring: 'leave', icon: ICON.clock, title: 'วันนี้คุณถูกบันทึกลา', lines: `<p class="lead">กรุณาติดต่อ${esc(headWord())}</p>`, foot: myLink });
+  return notice({ ring: 'leave', icon: ICON.clock, title: 'วันนี้คุณถูกบันทึกลา', lines: `<p class="ns">กรุณาติดต่อ${esc(headWord())}</p>`, foot: myNav() });
 }
 
-const myDutyElse = (d) => d ? `<p class="small muted">เวรของคุณวันนี้: ${esc(placeShort(d))} · ${rng(d)}</p>` : '';
+const myDutyElse = (d) => d ? `<p class="ns">เวรของคุณวันนี้: ${esc(placeShort(d))} · ${rng(d)}</p>` : '';
 
 // st: {r (ask_substitute)}
 export function subask(st) {
   const opts = st.r.options || [];
   const label = (o) => esc(kru(o.name)) + (o.onLeave ? ' (ลา)' : '');
   const one = opts.length === 1;
-  return `<div class="pad top"><p class="hd28 bal">ชื่อคุณไม่อยู่ในเวรจุดนี้วันนี้</p>
-   <p class="ln20">${one ? `คุณมาแทน ${esc(kru(opts[0].name))} ใช่ไหม` : 'คุณมาแทนใคร'}</p>
-   ${one ? '' : opts.map((o) => `<button class="btn sug" data-act="subFor" data-id="${esc(o.teacher_id)}">มาแทน ${label(o)}</button>`).join('')}
-   <div class="fill"></div>${myDutyElse(st.r.myDuty)}</div>
-  ${dock((one ? `<button class="btn pri" data-act="subFor" data-id="${esc(opts[0].teacher_id)}">ใช่ มาแทน ${esc(kru(opts[0].name))}</button>` : '') + '<button class="btn" data-act="notSub">ไม่ใช่ สแกนผิดจุด</button>')}`;
+  const md = st.r.myDuty;
+  const mine = md ? `<div class="grp"><div class="sub">เวรของคุณวันนี้</div><p class="gp"><b>${esc(placeShort(md))}</b> · ${rng(md)}</p></div>` : '';
+  const list = one ? '' : `<div class="grp"><div class="sub">คุณมาแทนใคร</div>${opts.map((o) => `<button class="rowbtn" data-act="subFor" data-id="${esc(o.teacher_id)}">${ICON2.users}<span>มาแทน ${label(o)}</span><span class="chev">›</span></button>`).join('')}</div>`;
+  return notice({ ring: 'info', icon: ICON.swap, title: 'ชื่อคุณไม่อยู่ในเวรจุดนี้วันนี้',
+    lines: one ? `<p class="nl">คุณมาแทน ${esc(kru(opts[0].name))} ใช่ไหม</p>` : '<p class="ns">เลือกชื่อคนที่คุณมาแทน</p>',
+    cards: list + mine,
+    foot: dock((one ? `<button class="btn pri" data-act="subFor" data-id="${esc(opts[0].teacher_id)}">ใช่ มาแทน ${esc(kru(opts[0].name))}</button>` : '') + '<button class="btn sec" data-act="notSub">ไม่ใช่ สแกนผิดจุด</button>') });
 }
 
 // st: {r: {myDuty}} (จาก wrong_point หรือกด "ไม่ใช่ สแกนผิดจุด")
 export function wrongPoint(st) {
   const d = st.r.myDuty;
   return notice({ ring: 'info', icon: ICON.swap, title: d ? 'สแกนผิดจุด' : 'วันนี้คุณไม่มีเวร',
-    lines: (d ? `<p class="small muted">เวรของคุณวันนี้</p><p class="nm24 bal">${esc(placeFull(d))}</p><p class="lead num">${rng(d)}</p>` : '') + NOT_RECORDED,
-    foot: myLink });
+    lines: (d ? `<p class="ns">เวรของคุณวันนี้</p><p class="nl bal">${esc(placeFull(d))}</p><p class="nl num">${rng(d)}</p>` : '') + NOT_RECORDED,
+    foot: myNav() });
 }
 
 const MY_STATUS = { self: 'ลงเวลาปฏิบัติหน้าที่แล้ว', proxy: 'เพื่อนลงชื่อให้', head: '', leave: 'ลา', absent: 'ขาด', missing: 'ไม่ได้ลงเวร' };
@@ -279,45 +282,45 @@ export function outside(st) {
   const r = st.r, d = r.myDuty;
   const list = r.dutiesAtPoint || [];
   const mine = !!d && list.some((x) => x.code === d.code);
-  const place = d ? `<p class="nm22 bal">${esc(placeFull(d))}</p>` : '';
+  const place = d ? `<p class="nl bal">${esc(placeFull(d))}</p>` : '';
   let title, lines;
   if (r.reason === 'holiday') {
     title = 'วันนี้ไม่มีเวร';
-    lines = '<p class="lead">วันหยุด ไม่ต้องลงเวร</p>';
+    lines = '<p class="ns">วันหยุด ไม่ต้องลงเวร</p>';
   } else if (r.reason === 'before' && mine) {
     const left = toMin(d.start) - Number(st.nowMin);
     title = 'ยังไม่ถึงเวลาเวรของคุณ';
-    lines = `${place}<p class="lead">เริ่ม ${hmd(d.start)} น.${left > 0 ? ` · <b>อีก ${left} นาที</b>` : ''}</p>${NOT_RECORDED}`;
+    lines = `${place}<p class="ns">เริ่ม ${hmd(d.start)} น.${left > 0 ? ` · <b>อีก ${left} นาที</b>` : ''}</p>${NOT_RECORDED}`;
   } else if (r.reason === 'after' && mine) {
     const status = r.myTime ? ['ok', `✓ ลงเวลาปฏิบัติหน้าที่แล้ว ${esc(r.myTime)}`]
       : r.myStatus in MY_STATUS ? [r.myStatus === 'head' || r.myStatus === 'proxy' ? 'ok' : r.myStatus === 'leave' ? 'leavec' : 'miss',
         r.myStatus === 'head' ? esc(r.myCheckLabel || headWord() + 'เช็ค') + 'ให้' : MY_STATUS[r.myStatus]] : null;
     title = 'เวรของคุณวันนี้จบแล้ว';
-    lines = `${place}<p class="lead">จบ ${hmd(d.end)} น.</p>${status ? `<p class="lead strong ${status[0]}">${status[1]}</p>` : ''}`;
+    lines = `${place}<p class="ns">จบ ${hmd(d.end)} น.</p>${status ? `<p class="nl ${status[0]}">${status[1]}</p>` : ''}`;
   } else {
     title = 'ตอนนี้ไม่ใช่เวลาเวรของจุดนี้';
-    lines = list.map((x) => `<p class="lead num">${rng(x)}</p>`).join('') + (d && !mine ? myDutyElse(d) : '') + NOT_RECORDED;
+    lines = list.map((x) => `<p class="nl num">${rng(x)}</p>`).join('') + (d && !mine ? myDutyElse(d) : '') + NOT_RECORDED;
   }
-  return notice({ ring: 'info', icon: ICON.clock, title, lines, foot: myLink });
+  return notice({ ring: 'info', icon: ICON.clock, title, lines, foot: myNav() });
 }
 
 // st: {attempt}
 export function fail(st) {
   return notice({ ring: 'err', icon: ICON.wifi, title: st.load ? 'ยังโหลดไม่สำเร็จ' : 'ยังบันทึกไม่สำเร็จ',
-    lines: `<p class="lead">ลองไปแล้ว ${Number(st.attempt) || 0} ครั้ง</p>${st.load ? '' : `<p class="small muted">ถ้ายังไม่ได้ ให้แจ้ง${esc(headWord())} ไม่นับเป็นขาด</p>`}`,
+    lines: `<p class="ns">ลองไปแล้ว ${Number(st.attempt) || 0} ครั้ง</p>${st.load ? '' : `<p class="ns">ถ้ายังไม่ได้ ให้แจ้ง${esc(headWord())} ไม่นับเป็นขาด</p>`}`,
     foot: dock('<button class="btn pri" data-act="retryNow">ลองอีกครั้งตอนนี้</button>') });
 }
 
 // เปิดลิงก์นอกแอป LINE · st: {href}
 export function openInLine(st = {}) {
   return notice({ ring: 'info', icon: ICON.users, title: 'เปิดใน LINE เพื่อใช้งาน',
-    foot: dock(`<a class="btn pri" href="${esc(st.href || '')}">เปิดใน LINE</a><button class="btn" data-act="lineLogin">เข้าสู่ระบบ LINE ในหน้านี้</button>`) });
+    foot: dock(`<a class="btn pri" href="${esc(st.href || '')}">เปิดใน LINE</a><button class="btn sec" data-act="lineLogin">เข้าสู่ระบบ LINE ในหน้านี้</button>`) });
 }
 
 // st: {message, back (true = กลับหน้าแรก, 'my' = กลับหน้าเวรปฏิบัติหน้าที่), retry}
 export function error(st) {
-  return notice({ ring: 'err', icon: ICON.alert, title: 'ทำรายการไม่สำเร็จ', lines: `<p class="lead">${esc(st.message || 'ระบบขัดข้อง ลองอีกครั้ง')}</p>`,
-    foot: st.retry ? dock('<button class="btn pri" data-act="rescan">ลองอีกครั้ง</button>') : st.back ? dock(`<button class="btn" data-act="${st.back === 'my' ? 'my' : 'toHome'}">กลับ</button>`) : '' });
+  return notice({ ring: 'err', icon: ICON.alert, title: 'ทำรายการไม่สำเร็จ', lines: `<p class="ns">${esc(st.message || 'ระบบขัดข้อง ลองอีกครั้ง')}</p>`,
+    foot: st.retry ? dock('<button class="btn pri" data-act="rescan">ลองอีกครั้ง</button>') : st.back ? dock(`<button class="btn sec" data-act="${st.back === 'my' ? 'my' : 'toHome'}">กลับ</button>`) : '' });
 }
 
 export function reportButton(st) {
@@ -332,24 +335,23 @@ export function report(st) {
   const photo = p
     ? `<div class="repphoto">${p.img ? `<img class="thumbs" src="${esc(p.img)}" alt="รูปประกอบ">` : ''}
        <div><p class="small">${p.kind === 'scan' ? 'ใช้รูปตอนสแกน' : 'ใช้รูปที่ถ่ายใหม่'}</p>
-       <div class="row2"><button class="btn sm" data-act="repPhotoRemove">เอาออก</button><button class="btn sm" data-act="repPhotoNew">ถ่ายใหม่</button></div></div></div>`
-    : `<button class="btn dashed" data-act="repPhotoNew">${ICON.cam}<span>ถ่ายรูปประกอบ</span></button>`;
+       <div class="row2"><button class="btn sec sm" data-act="repPhotoRemove">เอาออก</button><button class="btn sec sm" data-act="repPhotoNew">ถ่ายใหม่</button></div></div></div>`
+    : rowB('repPhotoNew', ICON2.cam, 'ถ่ายรูปประกอบ');
   const sel = st.selected || [];
-  return `<div class="pad top"><p class="h1">รายงานเหตุการณ์</p>
-  <div class="chips2">${(st.categories || []).map((x, i) => `<button class="chip" data-act="cat" data-i="${i}" aria-pressed="${sel.includes(x)}">${sel.includes(x) ? '✓ ' : ''}${esc(x)}</button>`).join('')}</div>
-  <label class="small strong" for="note">รายละเอียด</label>
-  <textarea class="repnote" id="note" placeholder="เช่น นักเรียน ม.2 มาสาย 5 คน">${esc(st.note)}</textarea>
-  ${photo}${st.error ? `<div class="err">${esc(st.error)}</div>` : ''}<div class="fill"></div></div>
-  ${dock(`<button class="btn pri" id="sendReport" data-act="sendReport"${b.disabled || st.sending ? ' disabled' : ''}>${st.sending ? 'กำลังส่ง' : b.label}</button><button class="btn" data-act="toHome">ยกเลิก</button>`)}`;
+  return apPage('รายงานเหตุการณ์', `<div class="grp"><div class="sub">เรื่องที่พบ</div>
+  <div class="chips2">${(st.categories || []).map((x, i) => `<button class="chip" data-act="cat" data-i="${i}" aria-pressed="${sel.includes(x)}">${sel.includes(x) ? '✓ ' : ''}${esc(x)}</button>`).join('')}</div></div>
+  <div class="grp"><label class="sub" for="note">รายละเอียด</label>
+  <div class="sbox"><textarea class="repnote" id="note" placeholder="เช่น นักเรียน ม.2 มาสาย 5 คน">${esc(st.note)}</textarea></div></div>
+  <div class="grp">${photo}</div>${st.error ? `<div class="err">${esc(st.error)}</div>` : ''}`,
+    dock(`<button class="btn pri" id="sendReport" data-act="sendReport"${b.disabled || st.sending ? ' disabled' : ''}>${st.sending ? 'กำลังส่ง' : b.label}</button><button class="btn sec" data-act="toHome">ยกเลิก</button>`));
 }
 
 // st: {cats, note, time}
 export function reportDone(st) {
   const cats = (st.cats || []).join(' · ');
-  return `<div class="pad"><div class="mid"><div class="ring ok">${ICON.checkBig}</div>
-  <p class="hd28">ส่งรายงานแล้ว</p>${st.time ? `<p class="lead muted num">${esc(st.time)}</p>` : ''}
-  ${cats ? `<p class="nm22 bal">${esc(cats)}</p>` : ''}${st.note ? `<p class="note17">${esc(st.note)}</p>` : ''}</div></div>
-  ${dock('<button class="btn" data-act="toHome">กลับ</button>')}`;
+  return notice({ ring: 'ok', icon: ICON.checkBig, title: 'ส่งรายงานแล้ว',
+    lines: `${st.time ? `<p class="ns num">${esc(st.time)}</p>` : ''}${cats ? `<p class="nl bal">${esc(cats)}</p>` : ''}${st.note ? `<p class="ns">${esc(st.note)}</p>` : ''}`,
+    foot: dock('<button class="btn sec" data-act="toHome">กลับ</button>') });
 }
 
 const shiftMonth = (ym, n) => { const [y, m] = ymdParts(ym); const t = y * 12 + (m - 1) + n; const mm = t % 12 + 1; return Math.floor(t / 12) + '-' + (mm < 10 ? '0' : '') + mm; };
@@ -433,7 +435,12 @@ export function my(st) {
       : `<span class="n">${dd}</span><span class="m">${TMON[m - 1]}</span>`;
     return `<div class="nrow${st.today && d.date === st.today ? ' today' : ''}"><span class="dd">${date}</span><span class="nm"><b>${esc(d.place || d.label || d.duty_code)}</b>${sub ? `<small>${sub}</small>` : ''}</span><span class="dst ${cls}">${esc(text)}</span></div>`;
   };
-  const rows = r.days.length ? r.days.map(dayRow).join('') : '<p class="none">เดือนนี้ไม่มีวันเวร</p>';
+  // การ์ดบนแสดงเวรครั้งถัดไปแล้ว = ไม่แสดงเวรนั้นซ้ำในรายการ (ผู้ใช้ 6 ธ.ค.)
+  const shownNext = !todays.length && next ? next : null;
+  const sameAsNext = (d) => shownNext && d.date === shownNext.date && d.status !== 'ไปแทน'
+    && String(d.duty_code) === String((shownNext.duty && shownNext.duty.code) || d.duty_code);
+  const days = r.days.filter((d) => !sameAsNext(d));
+  const rows = days.length ? days.map(dayRow).join('') : `<p class="none">${r.days.length ? 'ไม่มีวันเวรอื่นในเดือนนี้' : 'เดือนนี้ไม่มีวันเวร'}</p>`;
   const headLink = r.canHead ? `<button class="link" data-act="toHead">${esc(r.headLinkLabel || 'เปิดใบเช็คหัวหน้าเวร')}</button>` : '';
   const tryLink = r.canTry ? `<button class="link" data-act="toTry">${esc(r.tryLinkLabel || 'เปิดใบเช็คทดลอง')}</button>` : '';
   const nameChange = r.canSelfChange ? '<button class="sublink" data-act="pickChange">เลือกชื่อผิด? เปลี่ยนชื่อ</button>' : '';

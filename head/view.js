@@ -164,8 +164,9 @@ export function renderToast(toast) {
 
 // หน้าเต็มจอ (not_head / not_bound / auth / ผิดพลาด) · link: { href, label } ไปหน้าเวรของฉัน
 export function renderMessage(title, text, link) {
-  return '<div class="pad mid center"><p class="title">' + esc(title) + '</p>' + (text ? '<p>' + esc(text) + '</p>' : '') +
-    (link ? '<a class="btn pri" href="' + esc(link.href) + '">' + esc(link.label) + '</a>' : '') + '</div>';
+  // หน้าตาเดียวกับหน้าครู (6 ธ.ค.): พื้นเทา หัวขาว ปุ่มดำใน dock
+  return '<div class="ap"><div class="scroll"><header class="ahd nhd"><p class="nt bal">' + esc(title) + '</p>' + (text ? '<p class="ns">' + esc(text) + '</p>' : '') + '</header></div>' +
+    (link ? '<div class="dock"><a class="btn pri" href="' + esc(link.href) + '">' + esc(link.label) + '</a></div>' : '') + '</div>';
 }
 
 // ชื่อหน้า: วันนี้ / ย้อนหลัง / วันที่กำลังจะมาถึง (หลังบ้านใส่ preview ให้วันอนาคต)
@@ -321,9 +322,10 @@ export function renderHeadCam() {
 
 export function renderHeadPreview(img, sending) {
   const src = safeImg(img);
-  return '<div class="hprev"><div class="pad top"><p class="h1">ตรวจรูปก่อนบันทึก</p>' +
-    (src ? '<img class="pvimg" src="' + src + '" alt="รูปที่ถ่าย">' : '') +
+  // หน้าตาเดียวกับหน้าตรวจรูปของครู (6 ธ.ค.)
+  return '<div class="hprev"><div class="ap"><div class="scroll"><header class="ahd"><p class="ttl">ตรวจรูปก่อนบันทึก</p></header>' +
+    (src ? '<div class="pcard"><img class="pvimg2" src="' + src + '" alt="รูปที่ถ่าย"></div>' : '') + '</div><div class="dock">' +
     (sending ? '<div class="pbar"><i></i></div><p class="small muted center">กำลังบันทึก</p>'
-      : '<button class="btn pri" data-act="hcUse">ใช้รูปนี้</button><button class="btn" data-act="hcRetake">ถ่ายใหม่</button>') +
-    '</div></div>';
+      : '<button class="btn pri" data-act="hcUse">ใช้รูปนี้</button><button class="txt" data-act="hcRetake">ถ่ายใหม่</button>') +
+    '</div></div></div>';
 }
