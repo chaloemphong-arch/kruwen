@@ -1,6 +1,9 @@
 {
-  "v": "013d76fdcc",
+  "v": "8a4aa2cc85",
   "files": [
+    "book/app.js",
+    "book/mock.js",
+    "book/view.js",
     "config.js",
     "head/app.js",
     "head/mock-data.json",

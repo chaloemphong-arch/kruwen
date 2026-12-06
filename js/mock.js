@@ -75,7 +75,7 @@ function scanResult(scenario) {
 function myResult() {
   const day = (date, status, note, code = '1(1)', place = '') => ({ date, duty_code: code, label: code, place: place || (code === '2(1)' ? 'ประตู 2' : 'ประตู 1'), session: 'เช้า', time: '07.30–08.15', status, note });
   return withKind('my', {
-    teacher: ME, canSelfChange: false, canHead: false, headLinkLabel: 'เปิดใบเช็คหัวหน้าเวร', showWeekday: false, canTry: false, tryLinkLabel: 'เปิดใบเช็คหัวหน้าเวร (ทดลอง)', tryMode: false,
+    teacher: ME, canSelfChange: false, canHead: false, canBook: true, headLinkLabel: 'เปิดใบเช็คหัวหน้าเวร', showWeekday: false, canTry: false, tryLinkLabel: 'เปิดใบเช็คหัวหน้าเวร (ทดลอง)', tryMode: false,
     today: [{ date: '2026-11-20', duty_code: '1(1)', place: 'ประตู 1', session: 'เช้า', time: '07.30–08.15', status: 'มา', note: 'เพื่อนลงชื่อให้' }],
     next: { date: '2026-11-27', duty: summary(DUTY), session: 'เช้า', place: 'ประตู 1', time: '07.30–08.15' },
     days: [day('2026-11-06', 'มา', 'หัวหน้าเวรเช็คให้'), day('2026-11-11', 'ไปแทน', 'แทนครูวิชัย รักเรียน', '2(1)'),
@@ -119,7 +119,7 @@ export function mockCall(scenario, action, payload = {}) {
   switch (action) {
     case 'config':
       return withKind('config', { school_name: 'โรงเรียนอุบลรัตน์พิทยาคม', report_categories: CATEGORIES.slice(),
-        liff_id: '', fallback_local_mode: false, name_add_kru: true, use_gps: false, head_word: 'หัวหน้าเวร', serverTime: SERVER_TIME });
+        liff_id: '', fallback_local_mode: false, name_add_kru: true, use_gps: false, head_word: 'หัวหน้าเวร', book_enabled: false, serverTime: SERVER_TIME });
     case 'scan':
       if ((scenario === 'first') && bound[scenario]) return withKind('checked_in', checkinData());
       return scanResult(scenario);
