@@ -2,7 +2,7 @@
 // ?mock=<scenario> ไม่โหลด LIFF SDK เลย
 import { LIFF_ID } from '../config.js';
 
-const SDK = 'https://static.line-scdn.net/liff/edge/versions/2.24.0/sdk.js';
+const SDK = 'https://static.line-scdn.net/liff/edge/versions/2.32.0/sdk.js';
 
 // ?v=<หน้า> จาก query ตรง ๆ หรือจาก liff.state (เปิดผ่าน liff.line.me/<id>?v=head ครั้งแรกจะได้ ?liff.state=%3Fv%3Dhead ก่อน liff.init)
 export function viewParam(search) { return queryParam(search, 'v'); }
