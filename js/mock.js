@@ -67,7 +67,7 @@ function scanResult(scenario) {
         message: 'หมดเวลาเวรแล้ว (เวรจบ 08:30) ถ้ามีปัญหาให้แจ้งหัวหน้าเวรวันนี้' });
     case 'outside_holiday':
       return withKind('outside', { reason: 'holiday', nowHHMM: '07:05', myDuty: null, myStatus: null, myTime: '', myCheckLabel: '',
-        startHHMM: '', endHHMM: '', dutiesAtPoint: [], message: 'วันนี้ไม่มีเวร (วันหยุด) ไม่ต้องลงเวร' });
+        startHHMM: '', endHHMM: '', dutiesAtPoint: [], message: 'วันนี้ไม่มีเวร (วันหยุด) ไม่ต้องลงเวลา' });
     default: return withKind('checked_in', checkinData());
   }
 }

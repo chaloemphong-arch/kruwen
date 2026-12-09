@@ -43,7 +43,7 @@ const ICON = {
 
 const dock = (inner) => `<div class="dock">${inner}</div>`;
 const who = (name) => (kruFirst(name) ? kruFirst(name) + ' ' : 'มีคน');
-const NOT_RECORDED = '<p class="ns">ยังไม่ได้บันทึกการลงเวร</p>';
+const NOT_RECORDED = '<p class="ns">ยังไม่ได้บันทึกการลงเวลา</p>';
 // หน้าข้อความกลางจอ: วงกลมไอคอน + หัวเรื่อง + บรรทัดข้อความ; foot เป็นลิงก์ (อยู่ใน .pad) หรือ dock (อยู่นอก .pad)
 // title ถูก esc ในนี้; lines/foot เป็น HTML ที่ผู้เรียกประกอบและ esc ข้อมูลเองแล้ว
 // หน้าตาเดียวกับหน้าหลังสแกน (6 ธ.ค.): พื้นเทา หัวขาว วงไอคอน + ข้อความ · การ์ดต่อท้าย · ปุ่มใน dock
@@ -61,8 +61,9 @@ export function loading(st = {}) {
 }
 
 export function welcome(st = {}) {
-  return notice({ ring: 'info', icon: ICON.users, title: 'ยินดีต้อนรับ', lines: st.school ? `<p class="ns">${esc(st.school)}</p>` : '',
-    foot: dock('<button class="btn pri" data-act="pickFromMy">เลือกชื่อของฉัน</button>') });
+  // เข้าครั้งแรกทางลิงก์ในกลุ่ม: โทนเขียว + โล่ (สัญลักษณ์ระบบ หัว-ท้ายขั้นตอน · กลาง = คน+บวก) (.lgnw · 9 ธ.ค.)
+  return notice({ ring: 'ok', icon: ICON2.shield, title: 'ยินดีต้อนรับ', lines: st.school ? `<p class="ns">${esc(st.school)}</p>` : '',
+    foot: dock('<button class="btn pri" data-act="pickFromMy">เลือกชื่อของฉัน</button>') }).replace('<div class="ap">', '<div class="ap lgnw">');
 }
 
 export function searchResults(st = {}) {
@@ -90,25 +91,37 @@ export function pick(st) {
   // ครั้งแรก (แบบ 3 · 6 ธ.ค.): ไอคอนคน+บวก วงเขียว + บอกว่าเป็นการผูกชื่อกับระบบ + ป้ายเขียว "ทำครั้งเดียว"
   // มีรายชื่อจุดให้แตะ → "แตะชื่อ" · มาจากลิงก์ (ไม่มีรายชื่อ ต้องพิมพ์ค้นก่อน) → "ค้นหาชื่อ"
   const how = cands.length ? 'แตะชื่อของคุณ' : 'ค้นหาชื่อของคุณ';
-  return `<div class="ap"><div class="scroll"><header class="ahd fhd"><div class="ring">${ICON2.userPlus}</div><p class="ttl">เข้าใช้งานครั้งแรก</p>
+  return `<div class="ap lgnp"><div class="scroll"><header class="ahd fhd"><div class="ring">${ICON2.userPlus}</div><p class="ttl">เข้าใช้งานครั้งแรก</p>
   <p class="s">${how} เพื่อผูกชื่อกับระบบ</p><span class="once">ทำครั้งเดียว</span></header>${sug}${search}${pdpaLink}</div></div>`;
 }
 
 // ข้อความไทยยาว: ตัดบรรทัดได้เฉพาะระหว่างวลี ไม่ให้คำขาดกลาง (เช่น "รูปที่ / ถ่าย")
 const nw = (...parts) => parts.map((x) => `<span class="nw">${x}</span>`).join(' ');
 
+const CONFIRM_BTNS = '<button class="btn pri" data-act="confirmYes">ใช่ นี่คือฉัน</button><button class="btn sec" data-act="backPick">ไม่ใช่ เลือกใหม่</button>';
+
 export function confirm(st) {
-  const note = st.mode === 'rename' ? '<p class="gp">รายการลงเวรวันนี้จะย้ายไปชื่อนี้</p>'
-    : st.mode === 'change' ? ''
-      : `<div class="pdn"><p>${nw('ระบบเก็บชื่อ เวลาลงเวร บัญชี LINE')}<br>${nw('และรูปที่ถ่าย')} ${nw('เพื่อทำรายงานเวรเท่านั้น')}</p>
-  <button class="inlink" data-act="pdpa">อ่านทั้งหมด</button></div>`;
-  return `<div class="ap"><div class="scroll"><header class="ahd nhd"><div class="ring info">${ICON.users}</div><p class="ns">ยืนยันชื่อ</p><p class="cn bal">${esc(kru(st.teacher.name))}</p></header>
+  const name = esc(kru(st.teacher.name));
+  // เข้าใช้ครั้งแรก (scan/my · 9 ธ.ค. แบบ ข): จัดแบบหน้าเข้าสู่ระบบ โทนเขียว LINE (ไอคอนระบบเอง ไม่ใช้โลโก้ LINE) · หน้านี้หน้าเดียว (.lgn)
+  if (st.mode !== 'rename' && st.mode !== 'change') {
+    const item = (icon, text) => `<li><span class="li">${icon}</span>${text}</li>`;
+    return `<div class="ap lgn"><div class="scroll"><header class="lgn-top"><div class="lgn-app">${ICON2.shield}</div>
+  <p class="lgn-an">ระบบรายงานเวรประจำวัน</p><p class="lgn-as">เข้าใช้งานครั้งแรก</p></header>
+  <div class="lgn-me"><span class="lgn-av">${ICON2.user}</span><div class="lgn-nm"><small>ยืนยันชื่อ</small><b class="bal">${name}</b></div><span class="lgn-chk">${ICON2.check}</span></div>
+  <div class="lgn-perm"><p>ระบบเก็บเพื่อทำรายงานเวรเท่านั้น</p>
+  <ul>${item(ICON2.user, 'ชื่อ และบัญชี LINE')}${item(ICON.clock, 'เวลาปฏิบัติหน้าที่')}${item(ICON.cam, 'รูปที่ถ่ายที่จุดเวร')}</ul>
+  <button class="inlink" data-act="pdpa">อ่านทั้งหมด</button></div></div>
+  ${dock(CONFIRM_BTNS)}</div>`;
+  }
+  // เปลี่ยนชื่อ (rename/change): หน้าเดิม วงเทา
+  const note = st.mode === 'rename' ? '<p class="gp">รายการลงเวลาวันนี้จะย้ายไปชื่อนี้</p>' : '';
+  return `<div class="ap"><div class="scroll"><header class="ahd nhd"><div class="ring info">${ICON.users}</div><p class="ns">ยืนยันชื่อ</p><p class="cn bal">${name}</p></header>
   ${note ? `<div class="grp">${note}</div>` : ''}</div>
-  ${dock('<button class="btn pri" data-act="confirmYes">ใช่ นี่คือฉัน</button><button class="btn sec" data-act="backPick">ไม่ใช่ เลือกใหม่</button>')}</div>`;
+  ${dock(CONFIRM_BTNS)}</div>`;
 }
 
 export function pdpa() {
-  return apPage('ข้อมูลที่ระบบเก็บ', `<div class="grp"><p class="gp">${nw('ระบบเก็บชื่อ', 'เวลาลงเวร', 'รหัสผู้ใช้ LINE', 'พิกัด (ถ้าอนุญาต)', 'และรูปที่ถ่าย', '(รูปอาจมีหน้าครูหรือนักเรียน)', 'เพื่อทำรายงานเวรเท่านั้น')}</p>
+  return apPage('ข้อมูลที่ระบบเก็บ', `<div class="grp"><p class="gp">${nw('ระบบเก็บชื่อ', 'เวลาปฏิบัติหน้าที่', 'รหัสผู้ใช้ LINE', 'พิกัด (ถ้าอนุญาต)', 'และรูปที่ถ่าย', '(รูปอาจมีหน้าครูหรือนักเรียน)', 'เพื่อทำรายงานเวรเท่านั้น')}</p>
   <p class="gp">${nw('ระบบอ่านแชท', 'ดูรายชื่อเพื่อน', 'หรือส่งข้อความหาคุณไม่ได้')}</p><p class="gp strong">${nw('เก็บ 1 ปีการศึกษา')}</p></div>`,
     dock('<button class="btn sec" data-act="pdpaBack">กลับ</button>'));
 }
@@ -128,6 +141,8 @@ const IC = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
 const ICON2 = {
   checkT: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
   check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  shield: IC('<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-4.5"/>'),
+  user: IC('<circle cx="12" cy="8" r="4"/><path d="M4 21c.7-4.2 3.9-6.5 8-6.5s7.3 2.3 8 6.5"/>'),
   userPlus: IC('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M19 8v6M16 11h6"/>'),
   users: IC('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M16 4.8a3.5 3.5 0 010 6.4M18 14.8c2 .7 3.2 2.4 3.5 5.2"/>'),
   alert: IC('<path d="M12 3l9.5 17h-19z"/><path d="M12 10v4.5M12 17.5v.2"/>'),
@@ -253,8 +268,8 @@ export function proxied(st) {
 // st: {r (stood_by_other)}
 export function covered(st) {
   const r = st.r;
-  return notice({ ring: 'info', icon: ICON.swap, title: `${who(r.byName)}ลงเวรแทนคุณแล้ว`,
-    lines: `<p class="nl num">${esc(r.time)}</p><p class="ns">วันนี้คุณไม่ต้องลงเวรที่จุดนี้</p><p class="ns">ถ้าไม่ได้ตกลงกันไว้ แจ้ง${esc(headWord())}</p>`,
+  return notice({ ring: 'info', icon: ICON.swap, title: `${who(r.byName)}มาแทนคุณแล้ว`,
+    lines: `<p class="nl num">${esc(r.time)}</p><p class="ns">วันนี้คุณไม่ต้องลงเวลาที่จุดนี้</p><p class="ns">ถ้าไม่ได้ตกลงกันไว้ แจ้ง${esc(headWord())}</p>`,
     foot: myNav() });
 }
 
@@ -287,7 +302,7 @@ export function wrongPoint(st) {
     foot: myNav() });
 }
 
-const MY_STATUS = { self: 'ลงเวลาปฏิบัติหน้าที่แล้ว', proxy: 'เพื่อนลงชื่อให้', head: '', leave: 'ลา', absent: 'ขาด', missing: 'ไม่ได้ลงเวร' };
+const MY_STATUS = { self: 'ลงเวลาปฏิบัติหน้าที่แล้ว', proxy: 'เพื่อนลงชื่อให้', head: '', leave: 'ลา', absent: 'ขาด', missing: 'ไม่ได้ลงเวลา' };
 
 // st: {r (outside), nowMin (เวลาเซิร์ฟเวอร์เป็นนาที)}
 export function outside(st) {
@@ -298,7 +313,7 @@ export function outside(st) {
   let title, lines;
   if (r.reason === 'holiday') {
     title = 'วันนี้ไม่มีเวร';
-    lines = '<p class="ns">วันหยุด ไม่ต้องลงเวร</p>';
+    lines = '<p class="ns">วันหยุด ไม่ต้องลงเวลา</p>';
   } else if (r.reason === 'before' && mine) {
     const left = toMin(d.start) - Number(st.nowMin);
     title = 'ยังไม่ถึงเวลาเวรของคุณ';
@@ -372,7 +387,7 @@ const shiftMonth = (ym, n) => { const [y, m] = ymdParts(ym); const t = y * 12 + 
 const DAY_STATUS = {
   'มา': ['มา', 'ok'], 'สาย': ['มา', 'ok'], 'ไปแทน': ['ไปแทน', 'ok'],
   'ลา': ['ลา', 'muted'], 'มีคนมาแทน': ['มีคนแทน', 'muted'], 'ขาด': ['ยังไม่ได้เช็ค', 'muted'],
-  'ยังไม่ถึง': ['ยังไม่ถึง', 'muted'], 'รอลงเวร': ['รอลงเวร', 'muted']
+  'ยังไม่ถึง': ['ยังไม่ถึง', 'muted'], 'รอลงเวร': ['รอลงเวลา', 'muted']
 };
 const DAY_NOTE = ['ไปแทน', 'ลา', 'มีคนมาแทน']; // หมายเหตุที่แสดงต่อท้ายเวลา (ไม่แสดง เพื่อนลงชื่อให้ / หัวหน้าเวรเช็คให้)
 
@@ -394,7 +409,7 @@ const dowOf = (ymd) => { const [y, m, d] = ymdParts(ymd); return new Date(Date.U
 const todayStatus = (d) => {
   const note = d.note ? ' · ' + d.note : '';
   switch (d.status) {
-    case 'รอลงเวร': return ['รอลงเวร', 'wait'];
+    case 'รอลงเวร': return ['รอลงเวลา', 'wait'];
     case 'มา': case 'สาย': case 'ไปแทน': return ['✓ ลงเวลาปฏิบัติหน้าที่แล้ว', 'ok'];
     case 'ลา': case 'มีคนมาแทน': return [d.status + note, 'muted'];
     case 'ขาด': return ['ยังไม่ได้เช็ค', 'muted'];
