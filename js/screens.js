@@ -230,10 +230,10 @@ export function scanCam(st) {
   const c = st.c;
   const done = `ลงเวลาปฏิบัติหน้าที่แล้ว ${esc(c.time)}${lateMark(c.late, ' (สาย)')}`;
   if (st.mode === 'ask') {
-    return notice({ ring: 'info', icon: ICON.cam, title: 'วันนี้ขอรูปจุดเวร 1 รูป', lines: `<p class="nl ok">${done}</p>`,
-      foot: dock('<button class="btn pri" data-act="camScan">ถ่ายรูปจุดเวร</button><button class="txt" data-act="skipPhoto">ไม่สะดวกตอนนี้</button>') });
+    return notice({ ring: 'info', icon: ICON.cam, title: 'วันนี้ขอรูปปฏิบัติงาน 1 รูป', lines: `<p class="nl ok">${done}</p>`,
+      foot: dock('<button class="btn pri" data-act="camScan">ถ่ายรูปปฏิบัติงาน</button><button class="txt" data-act="skipPhoto">ไม่สะดวกตอนนี้</button>') });
   }
-  return `<div class="camv"><div class="camstrip"><p class="camok">${done}</p><p class="camplace bal">${esc(placeFull(c.duty))}</p></div>${viewfinder('ถ่ายจุดเวร')}
+  return `<div class="camv"><div class="camstrip"><p class="camok">${done}</p><p class="camplace bal">${esc(placeFull(c.duty))}</p></div>${viewfinder('ถ่ายรูปปฏิบัติงาน')}
   ${camBar('<button class="l" data-act="skipPhoto">ข้ามไปก่อน</button>')}</div>`;
 }
 
