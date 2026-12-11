@@ -144,6 +144,10 @@ export function mockCall(scenario, action, payload = {}) {
       const fr = friendsOf(payload.friendIds, [FRIEND]);
       return withKind('proxy_done', { friendName: fr[0].name, time: '07:06', late: false, photo_url: PHOTO_URL, headName: HEAD, friends: fr, skipped: [] });
     }
+    case 'nowPoint':
+      if (scenario === 'now_early') return withKind('outside', { reason: 'before', nowHHMM: '06:10', myDuty: DUTY, myStatus: null, myTime: '', myCheckLabel: '',
+        startHHMM: DUTY.start, endHHMM: DUTY.end, dutiesAtPoint: [DUTY], message: 'ยังไม่ถึงเวลาเวร สแกนได้ตั้งแต่ 06:30 ให้กลับมาสแกนอีกครั้ง' });
+      return withKind('now_point', { pointId: 'gate1', token: 'tok-gate1', duty: DUTY, checkedIn: false });
     case 'report': return withKind('report_done', { report_id: 'mock-r1', count: (payload.categories || []).length || 1 });
     case 'photo':
       // photofail + มีรายชื่อเพื่อน: ล้มเหลวที่ฝั่งเซิร์ฟเวอร์ (ข้อความ) ไม่ใช่เน็ตหลุด
@@ -225,6 +229,8 @@ export function screenSamples() {
     s('scanCam', { c, mode: 'live' }),
     s('scanCam', { c, mode: 'ask' }, 'scanCam ask'),
     s('cam', { tip: 'ถ่ายรูปเพื่อนที่จุดเวร' }),
+    s('linkCam', { duty: DUTY }),
+    s('preview', { img, purpose: 'link', duty: DUTY, group: [], sending: false, error: 'ส่งไม่สำเร็จ ยังไม่ได้ลงเวลา ลองกดส่งอีกครั้ง' }, 'preview link'),
     s('preview', { img, purpose: 'scan', sending: false }),
     s('preview', { img, purpose: 'report', sending: true }, 'preview sending'),
     s('preview', { img, purpose: 'scan', group: [FRIEND, FRIEND2], c, sending: false }, 'preview group'),

@@ -237,6 +237,12 @@ export function scanCam(st) {
   ${camBar('<button class="l" data-act="skipPhoto">ข้ามไปก่อน</button>')}</div>`;
 }
 
+// ลิงก์เดียว (?v=now): ถ่ายรูปก่อน ยังไม่บันทึกเวลา ไม่มีปุ่มข้าม (ยกเลิก = ออก ไม่บันทึก) st: {duty}
+export function linkCam(st) {
+  return `<div class="camv"><div class="camstrip"><p class="camok">ถ่ายรูปแล้วกดส่ง เพื่อลงเวลา</p><p class="camplace bal">${esc(placeFull(st.duty))}</p></div>${viewfinder('ถ่ายรูปปฏิบัติงาน')}
+  ${camBar('<button class="l" data-act="my">ยกเลิก</button>')}</div>`;
+}
+
 // กล้องทั่วไป (ลงชื่อเพิ่ม / รูปประกอบรายงาน) st: {tip}
 export function cam(st) {
   return `<div class="camv">${viewfinder(st.tip)}${camBar('<button class="l" data-act="camCancel">ยกเลิก</button>')}</div>`;
@@ -246,7 +252,8 @@ export function cam(st) {
 export function preview(st) {
   const isReport = st.purpose === 'report', isScan = st.purpose === 'scan';
   const group = st.group || [];
-  const place = isScan && st.c && st.c.duty ? `<p class="s">${esc(placeShort(st.c.duty))} · ${fmtT(st.c.time)} น.</p>` : '';
+  const place = isScan && st.c && st.c.duty ? `<p class="s">${esc(placeShort(st.c.duty))} · ${fmtT(st.c.time)} น.</p>`
+    : st.purpose === 'link' && st.duty ? `<p class="s">${esc(placeShort(st.duty))} · ยังไม่ได้ลงเวลา</p>` : '';
   const chosen = group.length ? `<div class="grp"><div class="sub">ลงชื่อให้ด้วย<button class="ed" data-act="addName">แก้</button></div>${group.map((t) => miniRow(t.name)).join('')}</div>` : '';
   const add = isScan ? `<button class="btn sec" data-act="addName">${ICON2.userPlus}เพิ่มชื่อ${group.length ? ` <span class="n">· ${group.length} คน</span>` : ''}</button>` : '';
   const acts = st.sending

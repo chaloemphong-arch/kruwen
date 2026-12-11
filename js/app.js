@@ -43,7 +43,7 @@ export function routeFor(res, opts = {}) {
 
 const toMin = (hhmm) => { const p = String(hhmm).split(':'); return Number(p[0]) * 60 + Number(p[1]); };
 const minToHHMM = (m) => String(Math.floor(m / 60) % 24).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
-const CAM_SCREENS = ['scanCam', 'cam'];
+const CAM_SCREENS = ['scanCam', 'cam', 'linkCam'];
 const SHEET_SCREENS = ['preview', 'success', 'menu'];
 
 // ---------- สถานะของหน้า ----------
@@ -202,14 +202,53 @@ function goMenu(c, viaProxy) {
   if (!A.clock) ensureConfig().then(() => { if (A.screen === 'menu') show('menu', homeState()); });
 }
 
-function afterCheckin(c) {
+function resetCheckin(c) {
   A.c = c; A.home = 'success'; A.viaProxy = null; A.noPhoto = null; A.photoSent = false;
   A.localPhoto = null; A.localB64 = null; A.renamed = false;
   A.signed = []; A.skipped = []; A.group = []; A.sheet = null; A.cands = null;
   setClock(c.time);
+}
+
+function afterCheckin(c) {
+  resetCheckin(c);
   if (routeFor(c) === 'success') return showHome();
   if (c.photoMode === 'สุ่ม') return show('scanCam', { c, mode: 'ask' });
   return openScanCam();
+}
+
+// ---------- ลิงก์เดียว (?v=now): หาจุดเวรวันนี้จากชื่อ → ถ่ายรูปก่อน → ส่ง = บันทึกเวลา + รูป ----------
+async function doNow() {
+  show('loading', { title: 'กำลังเปิด' });
+  ensureConfig();
+  const r = await call('nowPoint', {}, loadingRetry);
+  if (!r.ok) return r.code === 'not_bound' ? doMy() : showError(r, 'my');
+  if (r.kind === 'no_duty') return show('error', { message: r.message, back: 'my' });
+  if (r.kind === 'outside') { setClock(r.nowHHMM); return show('outside', { r, nowMin: nowMin() }); }
+  A.P = r.pointId; A.K = r.token;
+  if (r.checkedIn) return doScan();
+  return openLinkCam(r.duty);
+}
+
+async function openLinkCam(duty) {
+  A.camFor = 'link'; A.linkDuty = duty; A.group = []; A.sheet = null;
+  show('linkCam', { duty });
+  const s = await startCamera();
+  if (s || A.screen !== 'linkCam') return;
+  show('error', { message: 'เปิดกล้องไม่ได้ ให้สแกนป้าย QR ที่จุดเวร หรือแจ้ง' + headWord() + 'เพื่อบันทึกเวลาให้', back: 'my' });
+}
+
+// ส่งรูปจากลิงก์: บันทึกเวลา (scan) ก่อน แล้วส่งรูปต่อ · เน็ตล้มเหลวก่อนบันทึก = อยู่หน้าตรวจรูป กดส่งใหม่ได้
+async function sendLink(b64) {
+  show('preview', previewState({ sending: true }));
+  const gps = await scanGps();
+  const res = await call('scan', { pointId: A.P, token: A.K, gps }, { retries: 2 });
+  if (!res.ok && res.code === 'network') return show('preview', previewState({ error: 'ส่งไม่สำเร็จ ยังไม่ได้ลงเวลา ลองกดส่งอีกครั้ง' }));
+  if (res.ok && res.kind === 'checked_in') {
+    resetCheckin(res);
+    A.camFor = 'scan';
+    return sendScanPhoto(b64);
+  }
+  return handleScan(res);
 }
 
 // ---------- กล้อง ----------
@@ -251,6 +290,7 @@ function shoot() {
 }
 
 function retake() {
+  if (A.camFor === 'link') return openLinkCam(A.linkDuty);
   if (A.camFor === 'scan') return openScanCam();
   if (A.camFor === 'proxy') return openCam('proxy', PROXY_TIP);
   return openCam('report', 'ถ่ายรูปเหตุการณ์');
@@ -273,7 +313,7 @@ const nameOf = (list) => (list || []).map((t) => t.name);
 
 function previewState(extra) {
   return Object.assign({ img: shotUrl(), purpose: A.camFor, group: A.camFor === 'report' ? [] : A.group, c: A.camFor === 'scan' ? A.c : null,
-    sending: false, error: '', sheet: A.sheet }, extra);
+    duty: A.camFor === 'link' ? A.linkDuty : null, sending: false, error: '', sheet: A.sheet }, extra);
 }
 
 // วาดหน้าเดิมใหม่ (หน้าตรวจรูป หรือหน้าหลักหลังสแกน) ตาม A.sheet
@@ -345,6 +385,7 @@ function sendPhoto() {
     A.rep.error = '';
     return show('report', A.rep);
   }
+  if (A.camFor === 'link') return sendLink(A.shot);
   if (A.group.length) {
     A.sheet = { kind: 'confirm', img: shotUrl(), names: groupNames() };
     return show('preview', previewState());
@@ -704,7 +745,7 @@ export async function start() {
   if (A.mock !== null && !A.P && !noGateMock(A.mock)) { A.P = 'gate1'; A.K = 'tok-gate1'; }
   if (noGateMock(A.mock)) A.P = '';
   A.timer = setInterval(tick, 30000);
-  if (A.P) doScan(); else if (viewParam(location.search) === 'try') doTryJoin(); else doMy();
+  if (viewParam(location.search) === 'now') doNow(); else if (A.P) doScan(); else if (viewParam(location.search) === 'try') doTryJoin(); else doMy();
 }
 
 // เฉพาะเทสต์: เข้าถึงสถานะและปุ่มโดยไม่ต้องมี DOM จริง
