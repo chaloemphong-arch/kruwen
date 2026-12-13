@@ -552,7 +552,9 @@ export async function startHead(identity) {
   H.today = home.today || '';
   setAddKru(home.nameAddKru);
   setHeadWord(home.headWord);
-  let view = await hcall('headView', {}, { onRetry, retries: 5 });
+  // หัวหน้าเวร/รองฯ ที่ไม่ใช่วันของตัวเอง: หลังบ้านบอกวันเวรของตัวเองถัดไป (ลงลาล่วงหน้าได้)
+  const first = home.firstDate && home.firstDate !== home.today ? { date: home.firstDate } : {};
+  let view = await hcall('headView', first, { onRetry, retries: 5 });
   if (!view.ok) return showError(view);
   // วันนี้ไม่มีเวร (เช่น เสาร์อาทิตย์ หรือก่อนวันเริ่มใช้จริง) → แอดมินเห็นวันเวรถัดไปทันที
   if (H.canPreview && !(view.sessions || []).length && view.nav && view.nav.next) {
