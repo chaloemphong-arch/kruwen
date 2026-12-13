@@ -148,6 +148,7 @@ const ICON2 = {
   alert: IC('<path d="M12 3l9.5 17h-19z"/><path d="M12 10v4.5M12 17.5v.2"/>'),
   list: IC('<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.8h6V4M8.5 12l2 2 4-4.5"/>'),
   cam: IC('<path d="M3 8h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="13.5" r="3.8"/>'),
+  rot: IC('<path d="M20 11a8 8 0 10-2.3 5.7"/><path d="M20 4v7h-7"/>'),
   cal: IC('<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>')
 };
 const fmtT = (t) => hmd(t);
@@ -260,7 +261,7 @@ export function preview(st) {
     ? '<div class="pbar"><i></i></div><p class="small muted center">กำลังส่งรูป</p>'
     : `<button class="btn pri" data-act="sendPhoto">${isReport ? 'ใช้รูปนี้' : 'ส่งรูป'}</button>${add}<button class="txt" data-act="retake">ถ่ายใหม่</button>`;
   return `<div class="ap"><div class="scroll"><header class="ahd"><p class="ttl">ตรวจรูปก่อนส่ง</p>${place}</header>
-   <div class="pcard"><img class="pvimg2" src="${esc(st.img)}" alt="รูปที่ถ่าย"></div>${chosen}</div>
+   <div class="pcard"><img class="pvimg2" src="${esc(st.img)}" alt="รูปที่ถ่าย">${st.sending ? '' : `<button class="rot" data-act="rotateShot" aria-label="หมุนรูป">${ICON2.rot}</button>`}</div>${chosen}</div>
    <div class="dock">${st.error ? `<div class="err">${esc(st.error)}</div>` : ''}${acts}</div>${sheetHtml(st.sheet)}</div>`;
 }
 

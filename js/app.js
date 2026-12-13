@@ -285,8 +285,21 @@ function shoot() {
   const b64 = video ? camera.capture(video) : null;
   if (!b64) return;
   camera.stop();
-  A.shot = b64;
+  A.shot = b64; A.shotRaw = b64; A.turns = 0;
   show('preview', previewState());
+}
+
+// ปุ่ม ↻ หน้าตรวจรูป: หมุนทีละ 90° จากรูปต้นฉบับ · กำลังส่ง/กำลังหมุนอยู่ = ไม่ทำ
+async function rotateShot() {
+  if (A.screen !== 'preview' || A.st.sending || A.rotating || !A.shotRaw) return;
+  A.rotating = true;
+  const turns = (A.turns + 1) % 4;
+  try {
+    const out = await camera.rotate(A.shotRaw, turns);
+    if (A.screen !== 'preview' || A.st.sending) return;
+    A.shot = out; A.turns = turns;
+    show('preview', previewState({ error: A.st.error }));
+  } catch (e) { /* หมุนไม่ได้ = รูปเดิม */ } finally { A.rotating = false; }
 }
 
 function retake() {
@@ -646,6 +659,7 @@ const ACTIONS = {
   flip: () => camera.switchFacing(),
   camCancel: () => { camera.stop(); if (A.camFor === 'report') show('report', A.rep); else { A.group = []; showHome(); } },
   retake,
+  rotateShot,
   sendPhoto,
   cat: (d) => {
     readNote();

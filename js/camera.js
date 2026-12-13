@@ -88,6 +88,31 @@ export function capture(video) {
   return canvas.toDataURL('image/jpeg', 0.8).split(',')[1];
 }
 
+// หมุนรูปตามเข็มนาฬิกา turns × 90° (หน้าตรวจรูปก่อนส่ง) คืน base64 JPEG · 0 หรือ 4 รอบ = รูปเดิมไม่แตะ
+// หมุนจากรูปต้นฉบับทุกครั้ง (ไม่หมุนซ้อน) รูปจึงไม่เสื่อมลงเมื่อกดหลายครั้ง
+export function rotate(b64, turns) {
+  const t = ((turns % 4) + 4) % 4;
+  if (!t) return Promise.resolve(b64);
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      const w = img.naturalWidth, h = img.naturalHeight, side = t % 2 === 1;
+      const canvas = document.createElement('canvas');
+      canvas.width = side ? h : w;
+      canvas.height = side ? w : h;
+      const ctx = canvas.getContext('2d');
+      if (t === 1) ctx.translate(h, 0);
+      else if (t === 2) ctx.translate(w, h);
+      else ctx.translate(0, w);
+      ctx.rotate((t * Math.PI) / 2);
+      ctx.drawImage(img, 0, 0);
+      resolve(canvas.toDataURL('image/jpeg', 0.8).split(',')[1]);
+    };
+    img.onerror = () => reject(new Error('rotate'));
+    img.src = 'data:image/jpeg;base64,' + b64;
+  });
+}
+
 export function stop() {
   if (current) {
     current.getTracks().forEach((t) => t.stop());
