@@ -1,5 +1,5 @@
 {
-  "v": "494842c796",
+  "v": "34590724bb",
   "files": [
     "book/app.js",
     "book/mock.js",
@@ -17,6 +17,9 @@
     "js/mock.js",
     "js/names.js",
     "js/screens.js",
-    "js/team.js"
+    "js/team.js",
+    "sheet/app.js",
+    "sheet/mock.js",
+    "sheet/view.js"
   ]
 }

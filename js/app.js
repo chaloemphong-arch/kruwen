@@ -711,6 +711,13 @@ export async function start() {
     if (id.outside) return id.login();
     return startBook(id);
   }
+  // ?v=sheet = แบบสรุปผลการปฏิบัติหน้าที่ครูเวรประจำวัน (แอดมินพิมพ์จากคอมพิวเตอร์)
+  if (viewParam(location.search) === 'sheet') {
+    show('loading', { title: 'กำลังเปิด' });
+    const [{ startSheet }, id] = await Promise.all([import('../sheet/app.js'), initIdentity()]);
+    if (id.outside) return id.login();
+    return startSheet(id);
+  }
   if (viewParam(location.search) === 'head') {
     show('loading', { title: 'กำลังเปิด' });
     const [{ startHead }, id] = await Promise.all([import('../head/app.js'), initIdentity()]);
