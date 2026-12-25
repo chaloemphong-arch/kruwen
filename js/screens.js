@@ -310,7 +310,7 @@ export function wrongPoint(st) {
     foot: myNav() });
 }
 
-const MY_STATUS = { self: 'ลงเวลาปฏิบัติหน้าที่แล้ว', proxy: 'เพื่อนลงชื่อให้', head: '', leave: 'ลา', absent: 'ขาด', missing: 'ไม่ได้ลงเวลา' };
+const MY_STATUS = { self: 'ลงเวลาปฏิบัติหน้าที่แล้ว', proxy: 'เพื่อนลงชื่อให้', head: '', leave: 'ลา', absent: 'ขาด', missing: 'ไม่ได้ลงเวลา', helped: 'ไปแทนที่จุดอื่นแล้ว' };
 
 // st: {r (outside), nowMin (เวลาเซิร์ฟเวอร์เป็นนาที)}
 export function outside(st) {
@@ -328,7 +328,7 @@ export function outside(st) {
     lines = `${place}<p class="ns">เริ่ม ${hmd(d.start)} น.${left > 0 ? ` · <b>อีก ${left} นาที</b>` : ''}</p>${NOT_RECORDED}`;
   } else if (r.reason === 'after' && mine) {
     const status = r.myTime ? ['ok', `✓ ลงเวลาปฏิบัติหน้าที่แล้ว ${esc(r.myTime)}`]
-      : r.myStatus in MY_STATUS ? [r.myStatus === 'head' || r.myStatus === 'proxy' ? 'ok' : r.myStatus === 'leave' ? 'leavec' : 'miss',
+      : r.myStatus in MY_STATUS ? [['head', 'proxy', 'helped'].includes(r.myStatus) ? 'ok' : r.myStatus === 'leave' ? 'leavec' : 'miss',
         r.myStatus === 'head' ? esc(r.myCheckLabel || headWord() + 'เช็ค') + 'ให้' : MY_STATUS[r.myStatus]] : null;
     title = 'เวรของคุณวันนี้จบแล้ว';
     lines = `${place}<p class="ns">จบ ${hmd(d.end)} น.</p>${status ? `<p class="nl ${status[0]}">${status[1]}</p>` : ''}`;
@@ -393,11 +393,11 @@ const shiftMonth = (ym, n) => { const [y, m] = ymdParts(ym); const t = y * 12 + 
 
 // ป้ายสถานะของแถวในรายการเวร: [ข้อความ, คลาสสี] · หน้าครูไม่มีคำว่า สาย/ขาด (หลังบ้านยังเก็บไว้ให้แอดมิน/ผู้บริหาร)
 const DAY_STATUS = {
-  'มา': ['มา', 'ok'], 'สาย': ['มา', 'ok'], 'ไปแทน': ['ไปแทน', 'ok'],
+  'มา': ['มา', 'ok'], 'สาย': ['มา', 'ok'], 'ไปแทน': ['ไปแทน', 'ok'], 'ไปแทนที่อื่น': ['ไปแทน', 'ok'],
   'ลา': ['ลา', 'muted'], 'มีคนมาแทน': ['มีคนแทน', 'muted'], 'ขาด': ['ยังไม่ได้เช็ค', 'muted'],
   'ยังไม่ถึง': ['ยังไม่ถึง', 'muted'], 'รอลงเวร': ['รอลงเวลา', 'muted']
 };
-const DAY_NOTE = ['ไปแทน', 'ลา', 'มีคนมาแทน']; // หมายเหตุที่แสดงต่อท้ายเวลา (ไม่แสดง เพื่อนลงชื่อให้ / หัวหน้าเวรเช็คให้)
+const DAY_NOTE = ['ไปแทน', 'ไปแทนที่อื่น', 'ลา', 'มีคนมาแทน']; // หมายเหตุที่แสดงต่อท้ายเวลา (ไม่แสดง เพื่อนลงชื่อให้ / หัวหน้าเวรเช็คให้)
 
 // ระยะห่างจากวันนี้ถึงวันเวร นับวันตามปฏิทิน · ไม่รู้วันนี้ = null
 export function relDay(today, ymd) {
@@ -419,6 +419,7 @@ const todayStatus = (d) => {
   switch (d.status) {
     case 'รอลงเวร': return ['รอลงเวลา', 'wait'];
     case 'มา': case 'สาย': case 'ไปแทน': return ['✓ ลงเวลาปฏิบัติหน้าที่แล้ว', 'ok'];
+    case 'ไปแทนที่อื่น': return ['✓ ไป' + d.note, 'ok']; // note = 'แทนครู ข ที่ประตู 2'
     case 'ลา': case 'มีคนมาแทน': return [d.status + note, 'muted'];
     case 'ขาด': return ['ยังไม่ได้เช็ค', 'muted'];
     default: return [d.status || '', 'muted'];
