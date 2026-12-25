@@ -89,17 +89,21 @@ html:has(.bk) .app{max-width:none;min-height:0;background:none;display:block}
 .ds-page{page:ds;width:210mm;height:297mm;overflow:hidden;break-after:page;background:white;margin:16px auto;box-shadow:0 2px 12px rgba(0,0,0,.18)}
 .ds-page:last-child{break-after:auto}
 @media print{.ds-page{height:296.8mm;margin:0;box-shadow:none}.ds .bk-bar{display:none}html:has(.ds) body{background:white}}
-.ds-in{padding:22mm 18mm 16mm 25mm;font-size:13pt;line-height:1.45;color:#111}
+.ds-in{padding:20mm 12mm 14mm;font-size:13pt;line-height:1.45;color:#111}
 .ds-ttl{text-align:center;font-size:17pt;font-weight:700;margin:0}
 .ds-org,.ds-date{text-align:center;margin:0}
 .ds-date{margin-bottom:10pt}
 .ds-t{width:100%;border-collapse:collapse;table-layout:fixed}
-.ds-t th,.ds-t td{border:1px solid #555;padding:2pt 5pt;vertical-align:middle}
-.ds-t th{background:#EDEDED;font-weight:700;text-align:center;line-height:1.25;font-size:12pt;white-space:nowrap}
-.ds-t col.w1{width:9%}.ds-t col.w2{width:29%}.ds-t col.w3{width:24%}.ds-t col.w4{width:9%}.ds-t col.w5{width:11%}.ds-t col.w6{width:18%}
+.ds-t th,.ds-t td{border:1px solid #555;padding:3pt;vertical-align:middle}
+.ds-t td{font-size:11pt;line-height:1.4}
+.ds-t th{background:#EDEDED;font-weight:700;text-align:center;line-height:1.25;font-size:11pt;white-space:nowrap}
+/* ช่องกว้างพอดีกับชื่อเต็มที่ยาวที่สุดของครู ห้ามลดโดยไม่วัดใหม่ */
+.ds-t col.w1{width:8.1%}.ds-t col.w2{width:26.9%}.ds-t col.w3{width:13%}.ds-t col.w4{width:18.2%}.ds-t col.w5{width:6.8%}.ds-t col.w6{width:9.2%}.ds-t col.w7{width:17.8%}
+.ds-nm,.ds-u{white-space:nowrap}
+.ds-u{display:inline-block}
 .ds-c{text-align:center}
-.ds-tk{font-size:14pt}
-.ds-note{font-size:11pt;line-height:1.25}
+.ds-t td.ds-tk{font-size:14pt;line-height:1}
+.ds-t td.ds-note{font-size:10pt;text-align:center;line-height:1.25}
 .ds-sigs{display:flex;justify-content:space-between;gap:8pt;margin-top:34pt}
-.ds-sig{flex:1;text-align:center;line-height:1.7}
+.ds-sig{flex:1 1 0;min-width:0;font-size:12.5pt;text-align:center;line-height:1.7}
 .ds-empty{text-align:center;padding:40px;background:white;max-width:210mm;margin:16px auto}

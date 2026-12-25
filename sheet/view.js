@@ -10,14 +10,19 @@ export function thaiNum(s) { return String(s).replace(/[0-9]/g, (d) => TH_DIGITS
 const TICK = '✓';
 const DOTS = '..................................';
 
+// ข้อความเป็นท่อน: ตัดบรรทัดได้เฉพาะระหว่างท่อน (ชื่อคนไม่ถูกแยก)
+function units(parts) {
+  return parts.map((p) => `<span class="ds-u">${esc(p.trim())}</span>${/\s$/.test(p) ? ' ' : ''}`).join('<wbr>');
+}
+
 function row(r, i) {
-  return `<tr><td class="ds-c">${thaiNum(i + 1)}</td><td>${esc(r.name)}</td><td>${esc(r.point)}</td>` +
+  return `<tr><td class="ds-c">${thaiNum(i + 1)}</td><td class="ds-nm">${esc(r.name)}</td><td class="ds-c ds-nm">${esc(r.time)}</td><td class="ds-c">${esc(r.point)}</td>` +
     `<td class="ds-c ds-tk">${r.result === 'done' ? TICK : ''}</td><td class="ds-c ds-tk">${r.result === 'not' ? TICK : ''}</td>` +
-    `<td class="ds-note">${esc(r.note)}</td></tr>`;
+    `<td class="ds-note">${r.noteParts ? units(r.noteParts) : esc(r.note)}</td></tr>`;
 }
 
 function signer(s) {
-  return `<div class="ds-sig"><div>ลงชื่อ ${DOTS}</div><div>(${s.name ? esc(s.name) : DOTS})</div><div>${esc(s.title)}</div></div>`;
+  return `<div class="ds-sig"><div>ลงชื่อ ${DOTS}</div><div class="ds-nm">(${s.name ? esc(s.name) : DOTS})</div><div>${units(String(s.title).split(/(?=กลุ่ม)/))}</div></div>`;
 }
 
 export function renderDay(day, org) {
@@ -25,8 +30,8 @@ export function renderDay(day, org) {
     `<h1 class="ds-ttl">${esc(day.title)}</h1>` +
     `<p class="ds-org">${esc(org)}</p>` +
     `<p class="ds-date">${esc(thaiNum(day.dateLong))}</p>` +
-    `<table class="ds-t"><colgroup><col class="w1"><col class="w2"><col class="w3"><col class="w4"><col class="w5"><col class="w6"></colgroup>` +
-    `<thead><tr><th rowspan="2">ลำดับที่</th><th rowspan="2">ชื่อ - สกุล</th><th rowspan="2">จุดเวร</th><th colspan="2">ผลการปฏิบัติ</th><th rowspan="2">หมายเหตุ</th></tr>` +
+    `<table class="ds-t"><colgroup><col class="w1"><col class="w2"><col class="w3"><col class="w4"><col class="w5"><col class="w6"><col class="w7"></colgroup>` +
+    `<thead><tr><th rowspan="2">ลำดับที่</th><th rowspan="2">ชื่อ - สกุล</th><th rowspan="2">เวลา</th><th rowspan="2">จุดเวร</th><th colspan="2">ผลการปฏิบัติ</th><th rowspan="2">หมายเหตุ</th></tr>` +
     `<tr><th>ปฏิบัติ</th><th>ไม่ปฏิบัติ</th></tr></thead>` +
     `<tbody>${day.rows.map(row).join('')}</tbody></table>` +
     `<div class="ds-sigs">${(day.signers || []).map(signer).join('')}</div>` +
